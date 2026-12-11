@@ -2238,3 +2238,16 @@ body.star012 .work-cap-meta { color: #A99BC4; }
   transition: opacity .3s cubic-bezier(.2,.8,.2,1), transform .3s cubic-bezier(.2,.8,.2,1);
 }
 .browse-toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+/* 首页创建档案入口 */
+.landing-join-link {
+  display: inline-block;
+  margin-top: 14px;
+  font-size: 11px;
+  letter-spacing: .08em;
+  color: var(--text-muted);
+  border-bottom: 1px solid var(--divider);
+  padding-bottom: 2px;
+  transition: color .2s, border-color .2s;
+}
+.landing-join-link:hover { color: var(--brand-600); border-color: var(--brand-400); }

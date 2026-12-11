@@ -4,6 +4,7 @@
    ============================================ */
 
 import { CARDS, cardIdsLabel, TAG_TYPES } from './data.js';
+import { escapeHTML, safeUrl } from './safe.js';
 import { backendReady } from './backend.js';
 import { bindAudio, SFX, vibrate } from './audio.js';
 
@@ -153,32 +154,32 @@ function render(graph) {
   const nodeHTML = nodes.map(n => {
     const pos = `translate(${n.x.toFixed(1)},${n.y.toFixed(1)})`;
     if (n.type === 'author') {
-      const avatar = n.ref.avatar;
+      const avatar = safeUrl(n.ref.avatar);
       return `
-        <g class="net-node author rank-${n.rank}" data-id="${n.id}" data-type="author" transform="${pos}">
+        <g class="net-node author rank-${n.rank}" data-id="${escapeHTML(n.id)}" data-type="author" transform="${pos}">
           <circle class="net-halo" r="31"></circle>
           ${avatar
-            ? `<image class="net-avatar" href="${avatar}" x="-24" y="-24" width="48" height="48" clip-path="url(#clip-${safeId(n.id)})" preserveAspectRatio="xMidYMid slice"></image>`
-            : `<circle class="net-mono" r="24"></circle><text class="net-mono-t" y="6">${(n.label || '?').slice(0, 1)}</text>`}
+            ? `<image class="net-avatar" href="${escapeHTML(avatar)}" x="-24" y="-24" width="48" height="48" clip-path="url(#clip-${safeId(n.id)})" preserveAspectRatio="xMidYMid slice"></image>`
+            : `<circle class="net-mono" r="24"></circle><text class="net-mono-t" y="6">${escapeHTML((n.label || '?').slice(0, 1))}</text>`}
           <circle class="net-ring" r="25"></circle>
-          <text class="net-label" y="44">${n.label}</text>
+          <text class="net-label" y="44">${escapeHTML(n.label)}</text>
         </g>`;
     }
     if (n.type === 'society') {
       return `
-        <g class="net-node society" data-id="${n.id}" data-type="society" transform="${pos}">
+        <g class="net-node society" data-id="${escapeHTML(n.id)}" data-type="society" transform="${pos}">
           <circle class="net-halo" r="38"></circle>
           <circle class="net-society-fill" r="31"></circle>
           <text class="net-glyph" y="7">社</text>
-          <text class="net-label" y="50">${n.label}</text>
+          <text class="net-label" y="50">${escapeHTML(n.label)}</text>
         </g>`;
     }
     return `
-      <g class="net-node mentor" data-id="${n.id}" data-type="mentor" transform="${pos}">
+      <g class="net-node mentor" data-id="${escapeHTML(n.id)}" data-type="mentor" transform="${pos}">
         <circle class="net-halo" r="24"></circle>
         <circle class="net-mentor-fill" r="19"></circle>
         <text class="net-glyph small" y="5">师</text>
-        <text class="net-label" y="36">${n.label}</text>
+        <text class="net-label" y="36">${escapeHTML(n.label)}</text>
       </g>`;
   }).join('');
 
@@ -215,32 +216,35 @@ function render(graph) {
   };
 
   /* ---------- 右侧信息面板 ---------- */
-  const authorDetail = (card) => `
+  const authorDetail = (card) => {
+    const avatar = safeUrl(card.avatar);
+    return `
     <div class="net-side-kicker">作者 · Author</div>
     <div class="net-side-head">
-      ${card.avatar ? `<img src="${card.avatar}" alt="${card.name}" loading="lazy" decoding="async">` : `<span class="net-side-mono">${card.name.slice(0, 1)}</span>`}
+      ${avatar ? `<img src="${escapeHTML(avatar)}" alt="${escapeHTML(card.name)}" loading="lazy" decoding="async">` : `<span class="net-side-mono">${escapeHTML((card.name || '?').slice(0, 1))}</span>`}
       <div>
-        <h2>${card.name}</h2>
-        <p>${cardIdsLabel(card)} · ${card.rank} 级${card.limited ? ' · 前 100 限定' : ''}</p>
+        <h2>${escapeHTML(card.name)}</h2>
+        <p>${escapeHTML(cardIdsLabel(card))} · ${escapeHTML(card.rank)} 级${card.limited ? ' · 前 100 限定' : ''}</p>
       </div>
     </div>
     <div class="net-side-rows">
-      <div><span>所属社团</span><b>${card.society || '—'}</b></div>
-      <div><span>社团职位</span><b>${card.societyPosition || '—'}</b></div>
-      <div><span>师承</span><b>${card.mentor || '—'}</b></div>
-      <div><span>主要方向</span><b>${card.mainDirection || '—'}</b></div>
+      <div><span>所属社团</span><b>${escapeHTML(card.society || '—')}</b></div>
+      <div><span>社团职位</span><b>${escapeHTML(card.societyPosition || '—')}</b></div>
+      <div><span>师承</span><b>${escapeHTML(card.mentor || '—')}</b></div>
+      <div><span>主要方向</span><b>${escapeHTML(card.mainDirection || '—')}</b></div>
     </div>
     <a class="net-side-btn" href="detail.html?id=${encodeURIComponent(card.id)}">打开作者档案 ↗</a>
   `;
+  };
 
   const societyDetail = (name) => {
     const members = CARDS.filter(c => c.society === name || (c.tags || []).includes(name));
     return `
       <div class="net-side-kicker">社团 · Society</div>
-      <h2 class="net-side-title">${name}</h2>
+      <h2 class="net-side-title">${escapeHTML(name)}</h2>
       <p class="net-side-sub">共 ${members.length} 位作者</p>
       <div class="net-side-chips">
-        ${members.map(c => `<a href="detail.html?id=${encodeURIComponent(c.id)}">${c.name}</a>`).join('') || '<span>暂无成员</span>'}
+        ${members.map(c => `<a href="detail.html?id=${encodeURIComponent(c.id)}">${escapeHTML(c.name)}</a>`).join('') || '<span>暂无成员</span>'}
       </div>
     `;
   };
@@ -249,10 +253,10 @@ function render(graph) {
     const students = CARDS.filter(c => String(c.mentor || '').trim() === name);
     return `
       <div class="net-side-kicker">师承 · Mentor</div>
-      <h2 class="net-side-title">${name}</h2>
+      <h2 class="net-side-title">${escapeHTML(name)}</h2>
       <p class="net-side-sub">门下 ${students.length} 位作者</p>
       <div class="net-side-chips">
-        ${students.map(c => `<a href="detail.html?id=${encodeURIComponent(c.id)}">${c.name}</a>`).join('')}
+        ${students.map(c => `<a href="detail.html?id=${encodeURIComponent(c.id)}">${escapeHTML(c.name)}</a>`).join('')}
       </div>
     `;
   };

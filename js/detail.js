@@ -4,6 +4,7 @@
    ============================================ */
 
 import { findById, CARDS, cardIdsLabel } from './data.js';
+import { safeUrl } from './safe.js';
 import { bindAudio, vibrate, SFX } from './audio.js';
 import { initDock } from './dock.js';
 import { mountCardStudio } from './cardmaker.js';
@@ -12,7 +13,8 @@ import { backendReady } from './backend.js';
 /* 极简 Markdown 解析 —— 支持 ## / ** / - */
 function parseMD(md) {
   if (!md) return '';
-  const html = md.replace(/##\s*(.+)/g, '<h3>$1</h3>').replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+  // 先整体转义，再只放行 ## / ** / - 三种结构，杜绝动态内容里的 HTML 注入。
+  const html = escapeHTML(md).replace(/##\s*(.+)/g, '<h3>$1</h3>').replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
   const lines = html.split('\n');
   let inList = false;
   const result = [];
@@ -66,14 +68,14 @@ function renderInfoList(card) {
     parts.push(`
       <div class="detail-info-row">
         <div class="detail-info-label">代表角色</div>
-        <div class="detail-info-value">${card.characters.join(' · ')}</div>
+        <div class="detail-info-value">${escapeHTML(card.characters.join(' · '))}</div>
       </div>`);
   }
   if (card.worldviews?.length) {
     parts.push(`
       <div class="detail-info-row">
         <div class="detail-info-label">代表世界观</div>
-        <div class="detail-info-value">${card.worldviews.join(' · ')}</div>
+        <div class="detail-info-value">${escapeHTML(card.worldviews.join(' · '))}</div>
       </div>`);
   }
   return parts.join('');
@@ -81,51 +83,63 @@ function renderInfoList(card) {
 
 function renderLinks(links) {
   if (!links?.length) return '';
-  return links.map(l => `
-    <a href="${l.url}" class="detail-link btn-haptic" target="_blank" rel="noopener" data-sfx-hover>
-      <span>${l.label}</span>
+  return links.map(l => {
+    const href = safeUrl(l.url);
+    if (!href) return '';
+    return `
+    <a href="${escapeHTML(href)}" class="detail-link btn-haptic" target="_blank" rel="noopener" data-sfx-hover>
+      <span>${escapeHTML(l.label)}</span>
       <span style="font-size:16px">↗</span>
     </a>
-  `).join('');
+  `;
+  }).join('');
 }
 
 /* 账号区 —— 有截图用截图，无截图回退品牌账号卡 */
 function renderAccounts(accounts) {
   if (!accounts?.length) return '';
-  return accounts.map(a => `
-      <figure class="account-card" data-handle="${a.handle}" title="点击复制 ${a.label}">
-        ${a.img ? `<img class="account-shot" src="${a.img}" alt="${a.label}" loading="lazy" decoding="async">` : ''}
-        <div class="account-band" style="background:${a.brand}"></div>
+  return accounts.map(a => {
+    const brand = /^#[0-9a-f]{6}$/i.test(a.brand || '') ? a.brand : '#8A8170';
+    const img = safeUrl(a.img);
+    const label = escapeHTML(a.label || '');
+    return `
+      <figure class="account-card" data-handle="${escapeHTML(a.handle)}" title="点击复制 ${label}">
+        ${img ? `<img class="account-shot" src="${escapeHTML(img)}" alt="${label}" loading="lazy" decoding="async">` : ''}
+        <div class="account-band" style="background:${brand}"></div>
         <div class="account-card-body">
           <div class="account-brand-row">
-            <span class="account-dot" style="background:${a.brand}"></span>
-            <span class="account-brand-name">${a.label}</span>
-            <span class="account-brand-en">${a.labelEn}</span>
+            <span class="account-dot" style="background:${brand}"></span>
+            <span class="account-brand-name">${label}</span>
+            <span class="account-brand-en">${escapeHTML(a.labelEn || '')}</span>
           </div>
-          <div class="account-handle">${a.handle}</div>
-          <div class="account-note">${a.note || ''}</div>
-          <div class="account-plate" style="color:${a.brand};border-color:${a.brand}33;background:${a.brand}12">
-            <span class="account-plate-glyph">${a.glyph || a.label.slice(0, 1)}</span>
+          <div class="account-handle">${escapeHTML(a.handle)}</div>
+          <div class="account-note">${escapeHTML(a.note || '')}</div>
+          <div class="account-plate" style="color:${brand};border-color:${brand}33;background:${brand}12">
+            <span class="account-plate-glyph">${escapeHTML(a.glyph || (a.label || '').slice(0, 1))}</span>
             <span class="account-plate-cap">点击复制账号</span>
           </div>
         </div>
       </figure>
-    `).join('');
+    `;
+  }).join('');
 }
 
 /* 代表作 —— 作者提供的作品图 */
 function renderWorks(works) {
-  const list = (works || []).filter(w => w && w.img);
+  const list = (works || []).filter(w => w && safeUrl(w.img));
   if (!list.length) return '';
-  return list.map(w => `
+  return list.map(w => {
+    const src = safeUrl(w.img);
+    return `
     <figure class="work-card" data-sfx-hover>
-      <img src="${w.img}" alt="${w.alt || w.label || '代表作'}" loading="lazy" decoding="async">
+      <img src="${escapeHTML(src)}" alt="${escapeHTML(w.alt || w.label || '代表作')}" loading="lazy" decoding="async">
       <figcaption class="work-cap">
-        <span class="work-cap-label">${w.label || '代表作'}</span>
-        <span class="work-cap-meta">${w.caption || ''}</span>
+        <span class="work-cap-label">${escapeHTML(w.label || '代表作')}</span>
+        <span class="work-cap-meta">${escapeHTML(w.caption || '')}</span>
       </figcaption>
     </figure>
-  `).join('');
+  `;
+  }).join('');
 }
 
 /* 关系网 —— 师承 / 社团 / 同门，可跳转网络图页面 */
@@ -350,7 +364,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   if (seal) seal.textContent = card.limited ? `LIMITED · ${no}` : card.exclusive ? `EXCLUSIVE · ${no}` : cardIdsLabel(card);
 
   const aliases = document.getElementById('detailAliases');
-  if (card.aliases?.length) aliases.innerHTML = card.aliases.map(a => `<span class="detail-alias-chip">${a}</span>`).join('');
+  if (card.aliases?.length) aliases.innerHTML = card.aliases.map(a => `<span class="detail-alias-chip">${escapeHTML(a)}</span>`).join('');
   else aliases.style.display = 'none';
 
   document.getElementById('detailLead').textContent = card.desc || card.content?.split('\n\n')[0] || '';

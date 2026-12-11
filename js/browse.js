@@ -4,42 +4,45 @@
    ============================================ */
 
 import { CARDS, searchCards, filterByRank, getLimitedCards, filterByTag, cardIdsLabel, TAG_TYPES } from './data.js';
+import { escapeHTML, safeUrl } from './safe.js';
 import { bindAudio, SFX, vibrate } from './audio.js';
 import { initDock } from './dock.js';
 import { backendReady, status as backendStatus } from './backend.js';
 
 // 头像：有位图用位图，没有则用字母牌（纯 CSS）
 function avatarHTML(card) {
-  if (card.avatar) {
-    return `<img src="${card.avatar}" alt="${card.name}" loading="lazy" decoding="async">`;
+  const src = safeUrl(card.avatar);
+  if (src) {
+    return `<img src="${escapeHTML(src)}" alt="${escapeHTML(card.name)}" loading="lazy" decoding="async">`;
   }
-  return `<div class="card-avatar-mono">${(card.name || '?').slice(0, 1)}</div>`;
+  return `<div class="card-avatar-mono">${escapeHTML((card.name || '?').slice(0, 1))}</div>`;
 }
 
 function renderCard(card, index) {
-  const rankColor = `rank-${card.rank}`;
+  const rank = ['S', 'A', 'B', 'C'].includes(card.rank) ? card.rank : 'C';
+  const rankColor = `rank-${rank}`;
   const limited = card.limited ? 'limited' : '';
   const exclusive = card.exclusive ? 'exclusive' : '';
-  const themeCls = card.theme ? `theme-${card.theme}` : '';
-  const elite = (card.rank === 'S' || card.rank === 'A') ? 'elite' : '';
+  const themeCls = card.theme && /^[a-z0-9]+$/.test(card.theme) ? `theme-${card.theme}` : '';
+  const elite = (rank === 'S' || rank === 'A') ? 'elite' : '';
   const desc = card.desc || card.content?.split('\n\n')[0]?.replace(/[#*\-]/g, '')?.trim() || '';
   const tagsArr = card.tags || [];
 
   return `
     <article class="author-card card ${themeCls} ${limited} ${exclusive} ${elite} anim-fade-up delay-${((index % 8) + 1)}"
-             data-id="${card.id}" data-sfx-hover>
+             data-id="${escapeHTML(card.id)}" data-sfx-hover>
       ${elite ? '<div class="holo-sheen" aria-hidden="true"></div>' : ''}
       <div class="card-number-bar">
-        <span class="card-number">${cardIdsLabel(card)}</span>
-        <span class="card-rank-badge ${rankColor}">${card.rank}</span>
+        <span class="card-number">${escapeHTML(cardIdsLabel(card))}</span>
+        <span class="card-rank-badge ${rankColor}">${escapeHTML(rank)}</span>
       </div>
       <div class="card-body">
         <div class="card-avatar-area">${avatarHTML(card)}</div>
-        <h3 class="card-name">${card.name}</h3>
-        <div class="card-name-en">${card.nameEn || ''}</div>
+        <h3 class="card-name">${escapeHTML(card.name)}</h3>
+        <div class="card-name-en">${escapeHTML(card.nameEn || '')}</div>
         ${exclusive ? '<span class="exclusive-tag">专属 · EXCLUSIVE</span>' : ''}
-        <p class="card-desc">${desc}</p>
-        ${tagsArr.length ? `<div class="card-tags">${tagsArr.map(t => `<span class="card-tag">${t}</span>`).join('')}</div>` : ''}
+        <p class="card-desc">${escapeHTML(desc)}</p>
+        ${tagsArr.length ? `<div class="card-tags">${tagsArr.map(t => `<span class="card-tag">${escapeHTML(t)}</span>`).join('')}</div>` : ''}
       </div>
     </article>
   `;

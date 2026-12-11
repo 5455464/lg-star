@@ -4,7 +4,7 @@
    策略：HTML 网络优先回退缓存；静态资源缓存优先并后台更新。
    ============================================ */
 
-const CACHE = 'lgstar-v3';
+const CACHE = 'lgstar-v4';
 const CORE = [
   './',
   './index.html',
@@ -12,13 +12,19 @@ const CORE = [
   './detail.html',
   './network.html',
   './dev.html',
+  './join.html',
   './css/style.css',
   './css/dev.css',
+  './css/join.css',
   './js/main.js',
   './js/boot.js',
   './js/audio.js',
   './js/data.js',
   './js/backend.js',
+  './js/safe.js',
+  './js/supabase-config.js',
+  './js/community.js',
+  './js/join.js',
   './js/dock.js',
   './js/browse.js',
   './js/detail.js',

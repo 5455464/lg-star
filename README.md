@@ -107,13 +107,75 @@ server/
   data/lgstar.db    运行时生成
 ```
 
-## 五、常见问题
+## 五、社区作者档案（Supabase）
 
-- **改了文案/样式不生效**：站点带 Service Worker 离线缓存，版本号在 `sw.js` 的 `CACHE`（当前 `lgstar-v3`）。每次发版把它 +1，用户刷新即更新。
+`join.html` 是公开投稿入口。用户填写后，头像/代表作先上传到 Supabase Storage，档案写入 `lg_profiles`，状态为 `pending`；管理员审核为 `approved` 后才会出现在档案库。
+
+### 1. 建表与存储桶
+
+在 Supabase 项目的 **SQL Editor** 里执行：
+
+```sql
+-- 文件内容与 supabase/schema.sql 相同
+```
+
+`schema.sql` 会创建：
+
+- 表 `public.lg_profiles`：`id`（COM0001 起）、`status`、`name`、`data jsonb`、`created_at`
+- RLS：匿名只能读 `approved`，只能插入 `pending`，不能改/删
+- Storage 桶 `author-media`：公开读、匿名上传、单文件 3MB、仅 jpeg/png/webp
+
+### 2. 填 anon key
+
+打开 **Project Settings → API**，复制 `anon public` key，填到 `js/supabase-config.js`：
+
+```js
+window.LGSTAR_SUPABASE = {
+  url: 'https://ejczfijdftkacgwnluv.supabase.co',
+  anonKey: 'eyJ...',
+  bucket: 'author-media',
+  table: 'lg_profiles'
+};
+```
+
+anon key 本来就是公开给浏览器的；真正的权限由 RLS 控制。**不要把 service_role key 放进前端。**
+
+### 3. 审核
+
+在 SQL Editor 或 Table Editor 里：
+
+```sql
+-- 通过
+update public.lg_profiles
+set status = 'approved', reviewed_at = now()
+where id = 'COM0001';
+
+-- 拒绝
+update public.lg_profiles
+set status = 'rejected', reviewed_at = now()
+where id = 'COM0001';
+```
+
+通过后刷新档案库即可看到，卡片等级固定为 **C 级 · 社区投稿**，编号从 `COM0001` 开始。
+
+### 4. 目录
+
+```
+supabase/schema.sql        建表 + RLS + Storage 策略
+js/supabase-config.js      Supabase URL / anon key / 桶名
+js/community.js            读取 approved、投稿上传
+js/safe.js                 HTML 转义与 URL 白名单
+js/join.js                 投稿表单逻辑
+join.html / css/join.css   投稿页
+```
+
+## 六、常见问题
+
+- **改了文案/样式不生效**：站点带 Service Worker 离线缓存，版本号在 `sw.js` 的 `CACHE`（当前 `lgstar-v4`）。每次发版把它 +1，用户刷新即更新。
 - **后端连不上**：确认端口没被占；`curl http://host:port/api/health` 返回 JSON 即正常。前端会自动退回本地数据，不会白屏。
 - **数据库想重置**：删掉 `server/data/lgstar.db` 重启，会按种子文件重新灌一次。
 
-## 六、修复记录
+## 七、修复记录
 
 - 修掉上游 v3.9-fix 样式表里的 7 处损坏（6 个孤立声明块 + 1 个断头注释），此前导致 LA夜影 `star012` 黑紫主题整段失效；现已配平（775/775）并实测生效
 - 补齐 LA夜影专属记录卡配色（`star012`）：详情页此前只出普通卡、不出专属卡
