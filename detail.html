@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="LG STAR 作者详情 · 火柴人作者档案">
+  <meta name="theme-color" content="#14110A">
+  <title>LG STAR · 详情 Detail</title>
+  <link rel="icon" type="image/png" href="assets/icon.png">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <button class="detail-back btn-haptic" onclick="history.back()" data-sfx="click" data-sfx-hover>← 档案库 · Back</button>
+
+  <main class="detail-wrap">
+
+    <!-- 左栏 30%：头像 / 印章 / 档案速览 -->
+    <aside class="detail-side">
+      <figure class="detail-avatar-block anim-scale-in" id="detailAvatarBlock">
+        <img id="detailAvatarImg" alt="" style="display:none">
+        <div id="detailAvatarMono" class="detail-avatar-mono" style="display:none">S</div>
+        <span class="detail-id-chip" id="detailID">STAR0000</span>
+      </figure>
+      <div class="detail-seal" id="detailSeal"></div>
+      <div class="detail-info-list anim-fade-up delay-2" id="detailInfo"></div>
+      <div class="detail-links anim-fade-up delay-3" id="detailLinks"></div>
+    </aside>
+
+    <!-- 右栏 70%：主阅读区 -->
+    <article class="detail-main">
+      <header class="detail-head anim-fade-up" id="detailHead">
+        <div class="detail-head-topline">
+          <span class="detail-rank" id="detailRank">A 级 · 前 100 限定</span>
+          <span class="detail-theme-tag" id="themeTag"></span>
+        </div>
+        <h1 class="detail-title" id="detailTitleCN">火柴人作者 005</h1>
+        <div class="detail-en-line">
+          <span class="detail-title-en" id="detailTitleEN">Stickman Author No.005</span>
+          <span class="detail-no" id="detailNo">005</span>
+        </div>
+        <div class="detail-aliases" id="detailAliases"></div>
+        <p class="detail-lead" id="detailLead">—</p>
+      </header>
+
+      <!-- I. 账号 -->
+      <section class="detail-section anim-fade-up delay-3" id="secAccounts">
+        <h3 class="detail-sec-title">
+          <span class="sec-no">I</span> Accounts
+          <span class="cn">交流账号 · 点击复制</span>
+        </h3>
+        <div class="account-grid" id="detailAccounts"></div>
+      </section>
+
+      <!-- II. 代表作 -->
+      <section class="detail-section anim-fade-up delay-4" id="secWorks">
+        <h3 class="detail-sec-title">
+          <span class="sec-no">II</span> Works
+          <span class="cn">代表作 · 作品图</span>
+        </h3>
+        <div class="work-grid" id="detailWorks"></div>
+      </section>
+
+      <!-- III. 作者简介 -->
+      <section class="detail-section anim-fade-up delay-5" id="secProfile">
+        <h3 class="detail-sec-title">
+          <span class="sec-no">III</span> Author Profile
+          <span class="cn">作者简介</span>
+        </h3>
+        <div class="detail-body-text" id="detailContent"></div>
+      </section>
+
+      <!-- IV. 关系网 -->
+      <section class="detail-section anim-fade-up delay-5" id="secRelations">
+        <h3 class="detail-sec-title">
+          <span class="sec-no">IV</span> Network
+          <span class="cn">关系网 · 师承与社团</span>
+        </h3>
+        <div class="relation-board" id="detailRelations"></div>
+      </section>
+
+      <!-- V. 专属记录卡片 · 导出 PNG -->
+      <section class="detail-section anim-fade-up delay-6" id="secRecord">
+        <h3 class="detail-sec-title">
+          <span class="sec-no">V</span> Record Card
+          <span class="cn">专属记录卡片 · 点击按钮导出图片</span>
+        </h3>
+        <div id="recordMount"></div>
+      </section>
+    </article>
+  </main>
+
+  <script type="module" src="js/detail.js"></script>
+</body>
+</html>

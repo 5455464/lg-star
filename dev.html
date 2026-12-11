@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>LG STAR · 开发者控制台 Dev Console</title>
+  <link rel="icon" type="image/png" href="assets/icon.png">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/dev.css">
+</head>
+<body class="dev-body">
+
+  <header class="dev-topbar">
+    <a class="dev-back" href="browse.html">返回 Browse</a>
+    <div class="dev-brand">
+      <img src="assets/logo-mark.png" alt="STAR">
+      <div>
+        <strong>开发者控制台</strong>
+        <span>Dev Console · 本地卡片测试</span>
+      </div>
+    </div>
+    <div class="dev-topbar-note">纯前端调试工具 · 非企业级</div>
+  </header>
+
+  <main class="dev-wrap">
+
+    <section class="dev-panel" data-panel="env">
+      <div class="dev-panel-head">
+        <h2>环境检测</h2>
+        <span class="dev-tag">Environment</span>
+      </div>
+      <p class="dev-desc">检测当前页面的安全上下文、Web Bluetooth、WebRTC 与网络状态。结果只代表当前浏览器环境。</p>
+      <button class="dev-btn" id="scanEnv" type="button">扫描环境</button>
+      <ul class="dev-env-list" id="envList" aria-live="polite">
+        <li class="dev-empty">尚未扫描。</li>
+      </ul>
+    </section>
+
+    <section class="dev-panel" data-panel="send">
+      <div class="dev-panel-head">
+        <h2>发送区</h2>
+        <span class="dev-tag">Transport</span>
+      </div>
+      <p class="dev-desc">调用 transport.sendCard 发送刚生成的卡片。没有注册真实公共信令时，会使用同源调试通道验证完整发送流程。</p>
+      <div class="dev-status" id="sendStatus" data-state="idle">等待操作</div>
+      <div class="dev-actions">
+        <button class="dev-btn dev-btn-primary" id="sendCard" type="button">发送测试卡片</button>
+        <span class="dev-hint" id="sendHint">请先生成一张本地卡片</span>
+      </div>
+      <p class="dev-note">调试通道只在同源标签页之间可见，不代表公共节点，也不具备跨设备投递能力。</p>
+    </section>
+
+    <section class="dev-panel" data-panel="maker">
+      <div class="dev-panel-head">
+        <h2>卡片制作</h2>
+        <span class="dev-tag">Card Studio</span>
+      </div>
+      <p class="dev-desc">上传本地图片作为底图，填写标题与描述，生成 PNG 卡片并写入 IndexedDB。图片只在当前页面处理，不会上传。</p>
+
+      <label class="dev-drop" for="imageInput">
+        <input id="imageInput" type="file" accept="image/*">
+        <span class="dev-drop-title">选择本地图片</span>
+        <span class="dev-drop-note">支持 JPG / PNG / WebP，建议使用竖图</span>
+      </label>
+
+      <figure class="dev-preview" id="previewWrap" hidden>
+        <img id="previewImage" alt="已选择的图片预览">
+        <figcaption id="previewCaption">尚未选择图片</figcaption>
+      </figure>
+
+      <div class="dev-field">
+        <label for="cardTitle">卡片标题</label>
+        <input id="cardTitle" type="text" maxlength="40" placeholder="例如：夜间测试卡片">
+      </div>
+
+      <div class="dev-field">
+        <label for="cardDesc">卡片描述</label>
+        <textarea id="cardDesc" rows="3" maxlength="160" placeholder="一句话描述这张卡片"></textarea>
+      </div>
+
+      <div class="dev-actions">
+        <button class="dev-btn dev-btn-primary" id="generateCard" type="button">生成并存入本地</button>
+        <span class="dev-hint" id="makerHint">等待选择图片</span>
+      </div>
+
+      <figure class="dev-preview" id="cardPreviewWrap" hidden>
+        <img id="cardPreview" alt="生成的卡片预览">
+        <figcaption id="cardCaption">生成结果</figcaption>
+      </figure>
+    </section>
+
+    <section class="dev-panel" data-panel="cache">
+      <div class="dev-panel-head">
+        <h2>缓存列表</h2>
+        <span class="dev-tag">IndexedDB</span>
+      </div>
+      <div class="dev-cache-head">
+        <strong id="cacheCount">本地卡片：0 张</strong>
+        <button class="dev-btn dev-btn-ghost" id="refreshCache" type="button">刷新列表</button>
+      </div>
+      <ol class="dev-cache-list" id="cacheList">
+        <li class="dev-empty">暂无本地卡片。</li>
+      </ol>
+      <p class="dev-note">只展示最近写入的前 5 条标题与 id，完整数据保存在浏览器 IndexedDB 中。</p>
+    </section>
+
+    <section class="dev-panel dev-panel-wide" data-panel="blank" id="blankCardPanel">
+      <div class="dev-panel-head">
+        <h2>空白档案卡</h2>
+        <span class="dev-tag">Blank Profile</span>
+      </div>
+      <p class="dev-desc">参考作者档案的双栏布局：左侧头像与编号，右侧标题、简介、作品图与正文。生成后自动写入 IndexedDB，并可通过局域网配对发送给其他设备缓存。</p>
+
+      <div class="bc-layout">
+        <div class="bc-form">
+          <div class="bc-field-row">
+            <label class="dev-drop bc-file" for="bcAvatarInput">
+              <input id="bcAvatarInput" type="file" accept="image/*">
+              <span class="dev-drop-title">导入头像</span>
+              <span class="dev-drop-note">单张图片，可选</span>
+            </label>
+            <label class="dev-drop bc-file" for="bcWorksInput">
+              <input id="bcWorksInput" type="file" accept="image/*" multiple>
+              <span class="dev-drop-title">导入作品图</span>
+              <span class="dev-drop-note">最多 3 张</span>
+            </label>
+          </div>
+
+          <div class="dev-field">
+            <label for="bcTitle">卡片标题</label>
+            <input id="bcTitle" type="text" maxlength="30" placeholder="例如：未命名档案">
+          </div>
+
+          <div class="dev-field">
+            <label for="bcNameEn">英文名 / 副标题</label>
+            <input id="bcNameEn" type="text" maxlength="48" placeholder="Blank Profile Card">
+          </div>
+
+          <div class="bc-field-row">
+            <div class="dev-field">
+              <label for="bcId">展示编号</label>
+              <input id="bcId" type="text" maxlength="24" placeholder="自动生成">
+            </div>
+            <div class="dev-field">
+              <label for="bcRank">等级 / 标签</label>
+              <input id="bcRank" type="text" maxlength="24" placeholder="本地 · LOCAL">
+            </div>
+          </div>
+
+          <div class="dev-field">
+            <label for="bcLead">一句话简介</label>
+            <input id="bcLead" type="text" maxlength="80" placeholder="这张卡片的一句话说明">
+          </div>
+
+          <div class="dev-field">
+            <label for="bcContent">正文内容</label>
+            <textarea id="bcContent" rows="5" maxlength="600" placeholder="输入档案正文，支持换行"></textarea>
+          </div>
+        </div>
+
+        <div class="bc-preview-wrap">
+          <article class="bc-card" id="bcPreview" aria-label="空白档案卡预览">
+            <aside class="bc-side">
+              <div class="bc-avatar">
+                <img id="bcPreviewAvatar" alt="" hidden>
+                <span id="bcPreviewMono">B</span>
+              </div>
+              <span class="bc-id" id="bcPreviewId">LOCAL</span>
+              <div class="bc-side-lines" aria-hidden="true"><span></span><span></span><span></span></div>
+            </aside>
+            <div class="bc-main">
+              <div class="bc-topline">
+                <span class="bc-rank" id="bcPreviewRank">本地 · LOCAL</span>
+                <span class="bc-mark">DEV CARD</span>
+              </div>
+              <h3 class="bc-name" id="bcPreviewName">空白档案卡</h3>
+              <div class="bc-name-en" id="bcPreviewEn">Blank Profile Card</div>
+              <p class="bc-lead" id="bcPreviewLead">在这里输入一句话简介。</p>
+              <div class="bc-works" id="bcPreviewWorks"><span class="bc-works-empty">尚未导入作品图</span></div>
+              <div class="bc-content" id="bcPreviewContent">正文内容会显示在这里。</div>
+            </div>
+          </article>
+
+          <figure class="dev-preview" id="bcOutputWrap" hidden>
+            <img id="bcOutput" alt="生成的空白档案卡">
+            <figcaption id="bcOutputCaption">生成结果</figcaption>
+          </figure>
+        </div>
+      </div>
+
+      <div class="dev-actions">
+        <button class="dev-btn dev-btn-primary" id="bcGenerate" type="button">生成并缓存</button>
+        <button class="dev-btn" id="bcExport" type="button">导出 PNG</button>
+        <button class="dev-btn dev-btn-primary" id="bcSend" type="button">发送测试卡片</button>
+        <button class="dev-btn dev-btn-ghost" id="bcReset" type="button">重置</button>
+        <span class="dev-hint" id="bcHint">等待操作</span>
+      </div>
+
+      <div class="dev-status" id="bcStatus" data-state="idle">等待操作</div>
+
+      <details class="bc-pair">
+        <summary>局域网配对与互联</summary>
+        <p class="dev-note">邀请方生成邀请码，加入方回传应答码。连接建立后发送会优先走局域网；接收方开启接收缓存后，卡片会自动写入 IndexedDB。</p>
+        <div class="bc-pair-grid">
+          <div class="bc-pair-col">
+            <h4>邀请方 · 接收</h4>
+            <button class="dev-btn" id="bcCreateInvite" type="button">创建邀请码</button>
+            <textarea id="bcInviteCode" readonly placeholder="邀请码"></textarea>
+            <button class="dev-btn dev-btn-ghost" id="bcCopyInvite" type="button">复制邀请码</button>
+            <textarea id="bcAnswerInput" placeholder="粘贴对方返回的应答码"></textarea>
+            <button class="dev-btn" id="bcAcceptAnswer" type="button">接受应答码并连接</button>
+          </div>
+          <div class="bc-pair-col">
+            <h4>加入方 · 发送</h4>
+            <textarea id="bcInviteInput" placeholder="粘贴邀请码"></textarea>
+            <button class="dev-btn" id="bcJoinInvite" type="button">生成应答码</button>
+            <textarea id="bcJoinAnswer" readonly placeholder="应答码"></textarea>
+            <button class="dev-btn dev-btn-ghost" id="bcCopyAnswer" type="button">复制应答码</button>
+          </div>
+        </div>
+        <div class="dev-actions">
+          <button class="dev-btn" id="bcListen" type="button">开启接收缓存</button>
+          <span class="dev-hint" id="bcPairStatus">未建立局域网连接</span>
+        </div>
+      </details>
+    </section>
+
+  </main>
+
+  <script type="module" src="js/boot.js"></script>
+  <script type="module" src="js/dev.js"></script>
+</body>
+</html>

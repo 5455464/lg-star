@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="LG STAR - Stickman Author Roster | LG 火柴人作者档案">
+  <title>LG · STAR · 火柴人作者档案</title>
+  <link rel="icon" type="image/png" href="assets/icon.png">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="landing">
+
+  <!-- 顶部导航 -->
+  <header class="landing-top anim-fade-in">
+    <div class="landing-logo">
+      <img src="assets/logo-mark.png" alt="LG STAR Logo">
+      <span class="landing-logo-text">LG <em>STAR</em></span>
+    </div>
+    <nav class="landing-nav">
+      <a href="browse.html" data-sfx="click" data-sfx-hover>档案库 / Roster</a>
+      <a href="network.html" data-sfx="click" data-sfx-hover>关系网 / Network</a>
+      <a href="#" data-sfx="click" data-sfx-hover>合作 / Contact</a>
+    </nav>
+  </header>
+
+  <!-- 主标题区 —— 非对称：左CN右EN，错位排列 -->
+  <section class="landing-hero">
+
+    <!-- 左栏 30%：中文信息 -->
+    <div class="landing-hero-left anim-fade-up delay-1">
+      <span class="landing-hero-tag text-uppercase">Author Archive · 作者档案</span>
+      <h1 class="landing-hero-cn-title">火柴人<br>作者档案</h1>
+      <p class="landing-hero-cn-sub">
+        汇集全球火柴人创作者的系统性档案库
+      </p>
+    </div>
+
+    <!-- 右栏 70%：英文标题 + 进入按钮 -->
+    <div class="landing-hero-right anim-fade-up delay-3">
+      <h2 class="landing-hero-en-title text-italic">Stickman<br>Author Roster</h2>
+      <p class="landing-hero-en-sub text-uppercase">
+        A curated registry of stickman creators —<br>Indexed, ranked, archived.
+      </p>
+    </div>
+  </section>
+
+  <!-- 进入按钮区 -->
+  <div class="landing-enter-wrap anim-fade-up delay-5">
+    <a href="browse.html" class="btn-enter btn-haptic" data-sfx="enter" data-sfx-hover>
+      <span>进入档案库 · Enter</span>
+      <span class="btn-enter-arrow"></span>
+    </a>
+  </div>
+
+  <!-- 站内工具提示 -->
+  <div class="landing-tools-hint anim-fade-up delay-6">
+    <span style="letter-spacing:0.14em;text-transform:uppercase;font-size:9px;font-weight:700;color:var(--text-faint)">站内工具 · Tools</span>
+    <span class="hint-chip">关系网 · 师承 / 社团图谱</span>
+    <span class="hint-chip">记录卡片 · 选择作者生成</span>
+  </div>
+
+  <!-- 底部统计条（数字由 main.js 按 CARDS 自动填充） -->
+  <footer class="landing-footer anim-fade-in delay-6">
+    <div class="landing-footer-stats">
+      <div>
+        <div class="landing-stat-num" data-stat="creators">0</div>
+        <div class="text-uppercase">Creators · 作者</div>
+      </div>
+      <div>
+        <div class="landing-stat-num" data-stat="ranks">0</div>
+        <div class="text-uppercase">Ranks · 分级</div>
+      </div>
+      <div>
+        <div class="landing-stat-num" data-stat="limited">0</div>
+        <div class="text-uppercase">Limited · 限定编号</div>
+      </div>
+    </div>
+    <div class="text-uppercase">© LG STAR — v3.9 · LG 专属版</div>
+  </footer>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

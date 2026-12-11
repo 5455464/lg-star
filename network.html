@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="LG STAR 关系网 · 作者、师承与社团关系图谱">
+  <title>LG STAR · 关系网 Network</title>
+  <link rel="icon" type="image/png" href="assets/icon.png">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="network-page">
+
+  <button class="detail-back btn-haptic" onclick="history.back()" data-sfx="click" data-sfx-hover>← 返回 · Back</button>
+
+  <main class="net-wrap">
+    <header class="net-head anim-fade-up">
+      <div class="net-head-left">
+        <span class="net-kicker">LG STAR · RELATIONSHIP NETWORK</span>
+        <h1 class="net-title">关系网 <span>Network</span></h1>
+        <p class="net-lead">作者 · 师承 · 社团 —— 一张可交互的柴圈关系图谱。</p>
+      </div>
+      <div class="net-filters" id="netFilters">
+        <button class="net-filter active" data-type="all" type="button" data-sfx="switch">全部 All</button>
+        <button class="net-filter" data-type="mentor" type="button" data-sfx="switch">师承 Mentor</button>
+        <button class="net-filter" data-type="society" type="button" data-sfx="switch">社团 Society</button>
+      </div>
+    </header>
+
+    <div class="net-stage anim-fade-up delay-1">
+      <div class="net-canvas-wrap" id="netCanvasWrap">
+        <svg class="net-canvas" id="netCanvas" viewBox="0 0 1200 820" role="img" aria-label="作者关系网"></svg>
+        <div class="net-legend">
+          <span class="net-legend-item"><i class="dot author"></i>作者</span>
+          <span class="net-legend-item"><i class="dot society"></i>社团</span>
+          <span class="net-legend-item"><i class="dot mentor"></i>师承</span>
+        </div>
+      </div>
+      <aside class="net-side" id="netSide"></aside>
+    </div>
+
+    <footer class="net-foot">
+      <a href="browse.html" class="net-foot-link">← 返回档案库 · Roster</a>
+      <span>关系数据来自站内档案 · 点击节点查看详情</span>
+    </footer>
+  </main>
+
+  <script type="module" src="js/network.js"></script>
+</body>
+</html>

@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>LG STAR · 档案库 Browse</title>
+  <link rel="icon" type="image/png" href="assets/icon.png">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- 移动端遮罩 -->
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <div class="browse-layout">
+
+    <!-- 侧边栏 -->
+    <aside class="sidebar" id="sidebar">
+      <button class="sidebar-close" id="sidebarClose" data-sfx="click">✕</button>
+
+      <div class="sidebar-logo">
+        <img src="assets/logo-mark.png" alt="LG STAR">
+        <span class="sidebar-logo-text">LG STAR</span>
+      </div>
+
+
+      <!-- 绘画主类型 -->
+      <div class="tag-group">
+        <div class="tag-group-title">绘画类型 · Draw Style</div>
+        <div class="tag-list" id="drawStyleTags">
+          <button class="tag-item active" data-tag="all" data-sfx="click" data-sfx-hover>全部 · All</button>
+          <button class="tag-item" data-tag="细柴手绘" data-sfx="click" data-sfx-hover>细柴 · 手绘</button>
+          <button class="tag-item" data-tag="细柴板绘" data-sfx="click" data-sfx-hover>细柴 · 板绘</button>
+          <button class="tag-item" data-tag="粗柴动画" data-sfx="click" data-sfx-hover>粗柴 · 动画</button>
+          <button class="tag-item" data-tag="粗柴板绘" data-sfx="click" data-sfx-hover>粗柴 · 板绘</button>
+          <button class="tag-item" data-tag="组柴动画" data-sfx="click" data-sfx-hover>组柴 · 动画</button>
+          <button class="tag-item" data-tag="组柴手绘" data-sfx="click" data-sfx-hover>组柴 · 手绘</button>
+        </div>
+      </div>
+
+      <!-- 系统 -->
+      <div class="tag-group">
+        <div class="tag-group-title">系统 · System</div>
+        <div class="tool-list">
+          <a class="tool-item" href="network.html">
+            <span class="tool-glyph">◎</span>
+            <span class="tool-meta">关系网<small>作者 / 师承 / 社团</small></span>
+          </a>
+          <a class="tool-item dev-entry" href="dev.html" title="开发者控制台">
+            <span class="tool-glyph">·</span>
+            <span class="tool-meta">开发台<small>Dev Console</small></span>
+          </a>
+        </div>
+        <button class="data-source" id="dataSource" type="button">
+          <span class="data-source-dot"></span>
+          <span class="data-source-text">数据源检测中…</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- 主内容区 -->
+    <main class="main-area">
+
+      <!-- 移动端头部 -->
+      <div class="mobile-header" style="display:none">
+        <button class="mobile-menu-btn" id="sidebarToggle" data-sfx="click">
+          <span></span><span></span><span></span>
+        </button>
+        <div style="display:flex;align-items:center;gap:8px">
+          <img src="assets/logo-mark.png" style="width:28px;height:28px" alt="LG STAR">
+          <span class="sidebar-logo-text" style="font-size:18px">LG STAR</span>
+        </div>
+      </div>
+
+      <!-- 搜索栏 -->
+      <div class="search-bar anim-fade-in" id="searchBar">
+        <div class="search-type-select">
+          <button class="search-type-btn active" data-type="name" data-sfx="switch">名称 Name</button>
+          <button class="search-type-btn" data-type="id" data-sfx="switch">编号 ID</button>
+          <button class="search-type-btn" data-type="tag" data-sfx="switch">标签 Tag</button>
+        </div>
+        <input type="text" class="search-input" id="searchInput" placeholder="输入作者名称、STAR编号或标签... / Search name, ID or tag...">
+        <button class="search-submit btn-haptic" id="searchBtn" data-sfx="enter" data-sfx-hover>搜索</button>
+      </div>
+
+      <!-- 分类过滤Tabs -->
+      <div class="filter-tabs anim-fade-up delay-1" id="filterTabs">
+        <button class="filter-tab active" data-filter="all" data-sfx="switch" data-sfx-hover>全部 All</button>
+        <button class="filter-tab" data-filter="limited" data-sfx="switch" data-sfx-hover>前100限定</button>
+        <button class="filter-tab" data-filter="S" data-sfx="switch" data-sfx-hover>S 级</button>
+        <button class="filter-tab" data-filter="A" data-sfx="switch" data-sfx-hover>A 级</button>
+        <button class="filter-tab" data-filter="B" data-sfx="switch" data-sfx-hover>B 级</button>
+        <button class="filter-tab" data-filter="C" data-sfx="switch" data-sfx-hover>C 级</button>
+      </div>
+
+      <!-- 收录进度 · ROSTER 100 -->
+      <div class="roster-progress anim-fade-up delay-2" id="rosterProgress">
+        <div class="roster-progress-head">
+          <span class="roster-progress-label">ROSTER 100 · 已收录 <b id="rosterCount">0</b> / 100</span>
+          <span class="roster-progress-pct" id="rosterPct">0%</span>
+        </div>
+        <div class="roster-progress-track"><div class="roster-progress-bar" id="rosterBar"></div></div>
+      </div>
+
+      <!-- 区标题 -->
+      <div class="section-header anim-fade-up delay-2">
+        <div>
+          <h2 class="section-title">全部作者 · All Roster</h2>
+          <div class="section-title-en">Curated Index · 精选索引</div>
+        </div>
+        <div class="section-meta" id="resultCount">共 0 位作者</div>
+      </div>
+
+      <!-- 卡片网格 -->
+      <div class="card-grid" id="cardGrid">
+        <!-- JS 动态填充 -->
+      </div>
+
+      <!-- 空状态 -->
+      <div id="emptyState" class="empty-state-block" style="display:none">
+        <div class="empty-state-icon">∅</div>
+        <div class="empty-state-title">档案库等待录入</div>
+        <div class="empty-state-sub">Archive awaiting entry · 暂无作者数据</div>
+      </div>
+
+    </main>
+  </div>
+
+  <script type="module" src="js/boot.js"></script>
+  <script type="module" src="js/browse.js"></script>
+</body>
+</html>
