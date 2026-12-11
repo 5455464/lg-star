@@ -1,6 +1,6 @@
 {
-  "versionCode": 2,
-  "versionName": "1.1.0",
-  "apkUrl": "",
-  "notes": "审核台已改为快捷版，私密仓库获取；安装前请先卸载旧版。"
+  "versionCode": 3,
+  "versionName": "2.0.0",
+  "apkUrl": "https://github.com/5455464/lg-star-admin/releases/download/v2.0.0/LGSTAR-Admin-2.0.0.apk",
+  "notes": "原生审核台：待审/已通过/已拒绝、详情、通过或拒绝；内置 key，打开即用。私密仓库，需 GitHub 登录下载。"
 }
