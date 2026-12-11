@@ -1,6 +1,6 @@
 {
-  "versionCode": 4,
-  "versionName": "3.0.0",
-  "apkUrl": "https://github.com/5455464/lg-star-admin/releases/download/v3.0.0/LGSTAR-Admin-3.0.0.apk",
-  "notes": "审核台完整版：内置访问 key，打开即用；私密仓库，需 GitHub 登录下载。"
+  "versionCode": 5,
+  "versionName": "3.0.1",
+  "apkUrl": "https://github.com/5455464/lg-star-admin/releases/download/v3.0.1/LGSTAR-Admin-3.0.1.apk",
+  "notes": "修复资源路径；内置访问 key，打开即用；私密仓库，需 GitHub 登录下载。"
 }

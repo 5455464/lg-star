@@ -1,6 +1,6 @@
 {
-  "versionCode": 4,
-  "versionName": "3.0.0",
-  "apkUrl": "https://github.com/5455464/lg-star/releases/download/v3.0.0/LGSTAR-3.0.0.apk",
-  "notes": "保留原前端与全部图片的完整版：应用内加载原站，恢复作品集、头像、卡片布局和详情页；修复投稿图片上传与社区档案加载。安装前建议卸载旧版。"
+  "versionCode": 5,
+  "versionName": "3.0.1",
+  "apkUrl": "https://github.com/5455464/lg-star/releases/download/v3.0.1/LGSTAR-3.0.1.apk",
+  "notes": "修复 3.0.0 启动后显示 Not Found 的问题（APK 资源路径错误）；保留原前端、全部图片与布局。安装前建议卸载旧版。"
 }
