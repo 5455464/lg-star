@@ -161,6 +161,24 @@ https://<你的用户名>.github.io/lg-star/admin.html
 
 **忘记密码**：在 SQL Editor 执行 `delete from public.lg_admin_config;`，再打开审核台重新设置。
 
+### 3.1 审核台 APK（推荐）
+
+Release 里有两个 APK：
+
+- `LGSTAR-1.0.0.apk`：前台档案 App，打开线上档案库，也支持投稿；
+- `LGSTAR-Admin-1.0.0.apk`：审核台 App，**打开即进入**，不用每次输密码。
+
+审核台 App 内置一个私有入口密钥（`admin.html#k=...`）；密钥只存在本地 `.admin-key` 和 APK 里，不在公开仓库中。首次打开时如果数据库还没配置，它会自动用这个密钥完成初始化，然后直接进审核队列。
+
+两个 App 启动时都会读仓库根目录的 `version.json` / `admin-version.json`；发现 `versionCode` 比当前大，就弹窗引导去 Release 下载新 APK。以后换版本时：
+
+1. 改 APK 源码里的 `VERSION_CODE` / `VERSION_NAME` 重新打包；
+2. 把新 APK 传到 Release；
+3. 更新对应的 `version.json` / `admin-version.json`；
+4. 用户下次打开 App 就会收到更新提示。
+
+> 首次安装前仍要先执行 `supabase/schema.sql`，否则审核台会提示“后台函数还没安装”。
+
 ### 4. 不用审核台时
 
 也可以直接在 SQL Editor 里改：

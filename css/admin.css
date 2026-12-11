@@ -53,6 +53,13 @@
 
 .admin-shell { width: min(1120px, 94vw); margin: 0 auto; }
 
+/* ---------- 启动 ---------- */
+.admin-boot {
+  min-height: calc(100vh - 120px); display: grid; place-items: center;
+  color: var(--admin-muted); font: 600 12px/1.5 Inter, "Noto Serif SC", sans-serif;
+  letter-spacing: .08em;
+}
+
 /* ---------- 登录 ---------- */
 .admin-login { min-height: calc(100vh - 120px); display: grid; place-items: center; padding: 28px 0; }
 .admin-login-card {

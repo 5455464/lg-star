@@ -12,12 +12,14 @@ const STATUS_LABEL = { pending: '待审核', approved: '已通过', rejected: '�
 const PLATFORM_LABEL = { qq: 'QQ', wechat: '微信', douyin: '抖音', bilibili: 'B站', xhs: '小红书', email: '邮箱', other: '其他' };
 
 let password = '';
+let accessKey = '';
 let rows = [];
 let filter = 'pending';
 let search = '';
 let configured = false;
 
 const el = {
+  booting: $('#adminBooting'),
   login: $('#adminLogin'),
   dash: $('#adminDash'),
   loginForm: $('#loginForm'),
@@ -45,6 +47,18 @@ const el = {
   confirmCancel: $('#confirmCancel'),
   toast: $('#adminToast')
 };
+
+function readKeyFromLocation() {
+  const m = location.hash.match(/(?:^#|&)k=([^&]+)/);
+  if (!m) return '';
+  try { return decodeURIComponent(m[1]); } catch (_) { return m[1]; }
+}
+
+accessKey = readKeyFromLocation() || localStorage.getItem('lg_admin_key') || '';
+if (accessKey) {
+  localStorage.setItem('lg_admin_key', accessKey);
+  sessionStorage.setItem('lg_admin_pw', accessKey);
+}
 
 let confirmCallback = null;
 let toastTimer = 0;
@@ -97,6 +111,7 @@ function isMissingFunction(err) {
 }
 
 function showLogin() {
+  el.booting.hidden = true;
   el.dash.hidden = true;
   el.login.hidden = false;
   el.logout.hidden = true;
@@ -111,6 +126,7 @@ function showLogin() {
 }
 
 function showSetup() {
+  el.booting.hidden = true;
   el.dash.hidden = true;
   el.login.hidden = false;
   el.logout.hidden = true;
@@ -123,6 +139,7 @@ function showSetup() {
 }
 
 function showDash() {
+  el.booting.hidden = true;
   el.login.hidden = true;
   el.dash.hidden = false;
   el.logout.hidden = false;
@@ -151,6 +168,7 @@ function fail(err) {
 }
 
 async function boot() {
+  if (accessKey) { await autoEnter(); return; }
   if (!sb) {
     showError('缺少 Supabase 配置，请检查 js/supabase-config.js。');
     return;
@@ -171,6 +189,37 @@ async function boot() {
   if (!saved) { showLogin(); return; }
   el.password.value = saved;
   await doLogin(saved, true);
+}
+
+async function autoEnter() {
+  el.booting.hidden = false;
+  try {
+    const state = await rpc('lg_admin_state');
+    configured = !!state?.configured;
+    if (!configured) {
+      await rpc('lg_admin_setup', { p_password: accessKey });
+      configured = true;
+    }
+    const ok = await rpc('lg_admin_login', { p_password: accessKey });
+    if (!ok) {
+      accessKey = '';
+      localStorage.removeItem('lg_admin_key');
+      sessionStorage.removeItem('lg_admin_pw');
+      showLogin();
+      showError('管理员密钥失效，请重新输入密码，或换用带密钥的链接。');
+      return;
+    }
+    password = accessKey;
+    showDash();
+    await loadAll();
+  } catch (err) {
+    showLogin();
+    if (isMissingFunction(err)) {
+      showError('后台函数还没安装：请先在 Supabase SQL Editor 执行最新的 supabase/schema.sql。');
+    } else {
+      fail(err);
+    }
+  }
 }
 
 async function doLogin(pw, silent = false) {
