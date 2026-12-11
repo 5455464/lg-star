@@ -102,7 +102,8 @@ curl -X POST http://127.0.0.1:8000/api/cards \
 server/
   app.py            HTTP 服务：REST + 静态托管
   store.py          SQLite 数据层（卡片 / 元信息 / 写入审计）
-  schema.sql        表结构
+  schema.sql        表结构 + RLS + 审核函数
+  admin.html        审核台（不公开链接）
   seed/cards.json   初始 12 张卡（从 js/data.js 导出）
   data/lgstar.db    运行时生成
 ```
@@ -121,9 +122,10 @@ server/
 
 `schema.sql` 会创建：
 
-- 表 `public.lg_profiles`：`id`（COM0001 起）、`status`、`name`、`data jsonb`、`created_at`
+- 表 `public.lg_profiles`：`id`（COM0001 起）、`status`、`name`、`data jsonb`、`created_at`、`reviewed_at`
 - RLS：匿名只能读 `approved`，只能插入 `pending`，不能改/删
 - Storage 桶 `author-media`：公开读、匿名上传、单文件 3MB、仅 jpeg/png/webp
+- 审核函数：`lg_admin_state / setup / login / list / review / stats`，密码哈希存在 `lg_admin_config`（RLS 保护，前端读不到）
 
 ### 2. 填 anon key
 
@@ -131,7 +133,7 @@ server/
 
 ```js
 window.LGSTAR_SUPABASE = {
-  url: 'https://ejczfijdftkacgwnluv.supabase.co',
+  url: 'https://ejczfijzdftkacgwnluv.supabase.co',
   anonKey: 'eyJ...',
   bucket: 'author-media',
   table: 'lg_profiles'
@@ -140,9 +142,28 @@ window.LGSTAR_SUPABASE = {
 
 anon key 本来就是公开给浏览器的；真正的权限由 RLS 控制。**不要把 service_role key 放进前端。**
 
-### 3. 审核
+### 3. 审核台（admin.html）
 
-在 SQL Editor 或 Table Editor 里：
+`schema.sql` 同时创建了审核用的数据库函数。打开：
+
+```text
+https://<你的用户名>.github.io/lg-star/admin.html
+```
+
+第一次打开会要求设置管理员密码（至少 10 位，只以 bcrypt 哈希保存）。设置后：
+
+- 「待审核」里是用户刚提交的档案，点「查看」看完整内容；
+- 「通过」立即公开，刷新档案库就能看到；
+- 「拒绝」只改状态，不删除记录；
+- 「已通过 / 已拒绝 / 全部」可以回看，也可以把档案退回待审核。
+
+密码只放在 `sessionStorage`，关掉标签页就失效。审核台没有公开入口，也不建议在公开页面链接它。
+
+**忘记密码**：在 SQL Editor 执行 `delete from public.lg_admin_config;`，再打开审核台重新设置。
+
+### 4. 不用审核台时
+
+也可以直接在 SQL Editor 里改：
 
 ```sql
 -- 通过
