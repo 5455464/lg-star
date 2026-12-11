@@ -1,6 +1,6 @@
 {
-  "versionCode": 2,
-  "versionName": "1.1.0",
-  "apkUrl": "https://github.com/5455464/lg-star/releases/download/v1.1.0/LGSTAR-1.1.0.apk",
-  "notes": "快捷版：用系统浏览器打开站点，修复闪退。安装前请先卸载旧版。"
+  "versionCode": 3,
+  "versionName": "2.0.0",
+  "apkUrl": "https://github.com/5455464/lg-star/releases/download/v2.0.0/LGSTAR-2.0.0.apk",
+  "notes": "原生 Android 版：作者库、搜索、筛选、详情、投稿；不再使用 WebView。安装前建议先卸载旧版。"
 }
