@@ -12,7 +12,8 @@ const PLATFORMS = {
   douyin:   { label: '抖音', labelEn: 'Douyin',   glyph: '抖', brand: '#161823' },
   bilibili: { label: 'B站',  labelEn: 'Bilibili', glyph: 'B', brand: '#FB7299' },
   xhs:      { label: '小红书', labelEn: 'RED',    glyph: '红', brand: '#FF2442' },
-  email:    { label: '邮箱', labelEn: 'Email',    glyph: '@', brand: '#8A8170' }
+  email:    { label: '邮箱', labelEn: 'Email',    glyph: '@', brand: '#8A8170' },
+  other:    { label: '其他', labelEn: 'Other',    glyph: '#', brand: '#8A8170' }
 };
 
 function clean(value, max) {
@@ -46,6 +47,7 @@ function mapRow(row) {
   const desc = clean(d.desc, 200);
   const content = clean(d.content, 4000) || desc;
   const theme = THEMES.has(d.theme) ? d.theme : 'star008';
+  const kind = d.kind === 'role' ? 'role' : 'author';
 
   const accounts = (Array.isArray(d.accounts) ? d.accounts : []).map(a => {
     const p = PLATFORMS[a && a.platform];
@@ -71,11 +73,12 @@ function mapRow(row) {
     return { label: clean(l.label, 40) || '外部链接', url };
   }).filter(Boolean).slice(0, 4);
 
-  const tags = [...new Set(['社区投稿', ...list(d.tags, 6, 20)])].slice(0, 8);
+  const tags = [...new Set([kind === 'role' ? '角色卡' : '社区投稿', ...list(d.tags, 6, 20)])].slice(0, 8);
 
   return {
     id,
     ids: [id],
+    kind,
     rank: 'C',
     limited: false,
     exclusive: false,
@@ -167,6 +170,7 @@ export async function submitProfile(card, files = {}) {
   };
 
   const data = { ...card };
+  data.kind = data.kind === 'role' ? 'role' : 'author';
   data.name = clean(data.name, 40);
   data.nameEn = clean(data.nameEn, 60);
   data.desc = clean(data.desc, 200);

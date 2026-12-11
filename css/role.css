@@ -1,0 +1,48 @@
+/* LG STAR · 个人角色卡申请页 */
+.role-note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px 12px;
+  max-width: 640px;
+  margin-top: 24px;
+  padding: 13px 16px;
+  border: 1px solid rgba(168, 115, 31, .28);
+  border-radius: 12px;
+  background: rgba(255, 248, 230, .62);
+  color: #6b4a16;
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.role-note strong {
+  flex: none;
+  color: #8a5a12;
+  font: 700 10px/1.4 Inter, "Noto Serif SC", sans-serif;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+
+.role-page .join-facts span:last-child {
+  color: var(--brand-600);
+  border-color: var(--brand-200);
+  background: var(--brand-050);
+}
+
+.role-page .join-step {
+  background: #fff6e2;
+  border-color: #e9cf9d;
+  color: #8a5a12;
+}
+
+.role-page .join-btn {
+  background: linear-gradient(135deg, #a8731f, #7d5212);
+}
+
+.role-page .join-btn:hover {
+  background: linear-gradient(135deg, #8f611a, #65420d);
+}
+
+@media (max-width: 720px) {
+  .role-note { font-size: 11.5px; padding: 12px 14px; }
+}

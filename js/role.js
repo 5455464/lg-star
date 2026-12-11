@@ -1,0 +1,265 @@
+/* ============================================
+   LG STAR · 个人角色卡申请
+   表单收集 / 图片压缩 / 提交到 Supabase 审核队列
+   ============================================ */
+import { submitProfile, communityReady } from './community.js';
+
+const $ = id => document.getElementById(id);
+const value = id => String($(id)?.value || '').trim();
+
+const form = $('roleForm');
+const success = $('roleSuccess');
+const errorBox = $('roleError');
+const submitBtn = $('roleSubmit');
+
+function setError(message) {
+  if (errorBox) errorBox.textContent = message || '';
+}
+
+function setBusy(busy) {
+  if (!submitBtn) return;
+  submitBtn.disabled = busy;
+  submitBtn.textContent = busy ? '提交中…' : '提交角色卡 · Submit';
+}
+
+function showSuccess() {
+  if (form) form.style.display = 'none';
+  if (success) success.hidden = false;
+  setError('');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function showForm() {
+  if (success) success.hidden = true;
+  if (form) form.style.display = '';
+  setError('');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function collectCard() {
+  const accounts = [];
+  document.querySelectorAll('[data-account]').forEach(input => {
+    const handle = String(input.value || '').trim();
+    if (handle) accounts.push({ platform: input.dataset.account, handle });
+  });
+
+  const links = [];
+  for (let i = 1; i <= 2; i++) {
+    const url = value(`link${i}Url`);
+    if (!url) continue;
+    links.push({ label: value(`link${i}Label`) || '外部链接', url });
+  }
+
+  return {
+    kind: 'role',
+    name: value('name'),
+    nameEn: value('nameEn'),
+    desc: value('desc'),
+    content: value('content'),
+    tags: value('tags'),
+    theme: value('theme'),
+    accounts,
+    links,
+    works: []
+  };
+}
+
+function validHttp(url) {
+  try {
+    const parsed = new URL(url);
+    return parsed.protocol === 'http:' || parsed.protocol === 'https:';
+  } catch (_) {
+    return false;
+  }
+}
+
+function toBitmap(file) {
+  if (typeof createImageBitmap === 'function') return createImageBitmap(file);
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const image = new Image();
+    image.onload = () => { URL.revokeObjectURL(url); resolve(image); };
+    image.onerror = () => { URL.revokeObjectURL(url); reject(new Error('图片读取失败')); };
+    image.src = url;
+  });
+}
+
+/* 压到最长边 1600px 的 JPEG；上传上限 3MB */
+async function compressImage(file) {
+  const type = String(file.type || '');
+  if (!['image/jpeg', 'image/png', 'image/webp'].includes(type)) {
+    throw new Error('只支持 JPG / PNG / WebP 图片');
+  }
+
+  let bitmap;
+  try {
+    bitmap = await toBitmap(file);
+  } catch (_) {
+    throw new Error('这张图片读不出来，换一张试试');
+  }
+
+  const width = bitmap.width || bitmap.naturalWidth || 0;
+  const height = bitmap.height || bitmap.naturalHeight || 0;
+  if (!width || !height) throw new Error('这张图片尺寸无效');
+
+  const maxSide = 1600;
+  const scale = Math.min(1, maxSide / Math.max(width, height));
+  if (scale === 1 && file.size <= 2.2 * 1024 * 1024) {
+    if (bitmap.close) bitmap.close();
+    return file;
+  }
+
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.max(1, Math.round(width * scale));
+  canvas.height = Math.max(1, Math.round(height * scale));
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#FFFFFF';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  if (bitmap.close) bitmap.close();
+
+  const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.82));
+  if (!blob) throw new Error('图片压缩失败');
+  if (blob.size > 3 * 1024 * 1024) throw new Error('图片压缩后仍超过 3MB，换一张小一点的');
+  const base = (file.name || 'image').replace(/\.[^.]+$/, '');
+  return new File([blob], `${base}.jpg`, { type: 'image/jpeg' });
+}
+
+function initCounters() {
+  [['desc', 'descCount'], ['content', 'contentCount']].forEach(([inputId, countId]) => {
+    const input = $(inputId);
+    const counter = $(countId);
+    if (!input || !counter) return;
+    const paint = () => { counter.textContent = String(input.value.length); };
+    input.addEventListener('input', paint);
+    paint();
+  });
+}
+
+let avatarObjectUrl = '';
+let workObjectUrl = '';
+
+function initPreviews() {
+  $('avatarFile')?.addEventListener('change', event => {
+    const file = event.target.files && event.target.files[0];
+    const preview = $('avatarPreview');
+    if (!preview) return;
+    if (avatarObjectUrl) { URL.revokeObjectURL(avatarObjectUrl); avatarObjectUrl = ''; }
+    preview.style.backgroundImage = '';
+    preview.textContent = '头像';
+    if (!file) return;
+    avatarObjectUrl = URL.createObjectURL(file);
+    preview.style.backgroundImage = `url("${avatarObjectUrl}")`;
+    preview.textContent = '';
+  });
+
+  $('workFile')?.addEventListener('change', event => {
+    const file = event.target.files && event.target.files[0];
+    const box = $('workPreview');
+    if (!box) return;
+    box.innerHTML = '';
+    box.hidden = true;
+    if (workObjectUrl) { URL.revokeObjectURL(workObjectUrl); workObjectUrl = ''; }
+    if (!file) return;
+    workObjectUrl = URL.createObjectURL(file);
+    const img = document.createElement('img');
+    img.src = workObjectUrl;
+    img.alt = '代表作预览';
+    box.appendChild(img);
+    box.hidden = false;
+  });
+}
+
+function resetForm() {
+  form.reset();
+  setError('');
+  setBusy(false);
+  if (avatarObjectUrl) { URL.revokeObjectURL(avatarObjectUrl); avatarObjectUrl = ''; }
+  if (workObjectUrl) { URL.revokeObjectURL(workObjectUrl); workObjectUrl = ''; }
+  const avatar = $('avatarPreview');
+  if (avatar) { avatar.style.backgroundImage = ''; avatar.textContent = '头像'; }
+  const work = $('workPreview');
+  if (work) { work.innerHTML = ''; work.hidden = true; }
+  if ($('descCount')) $('descCount').textContent = '0';
+  if ($('contentCount')) $('contentCount').textContent = '0';
+}
+
+async function onSubmit(event) {
+  event.preventDefault();
+  setError('');
+
+  if (value('website')) { showSuccess(); return; }
+
+  if (!communityReady()) {
+    setError('站点还没有配置数据库（缺 anon key），暂时不能提交。');
+    return;
+  }
+
+  const name = value('name');
+  if (!name) { setError('请填写卡片标题 / 角色名。'); $('name')?.focus(); return; }
+  if (name.length > 40) { setError('标题最多 40 个字。'); return; }
+
+  const desc = value('desc');
+  if (desc.length < 10) { setError('一句话简介至少写 10 个字。'); $('desc')?.focus(); return; }
+
+  const content = value('content');
+  if (content.length < 10) { setError('详细介绍至少写 10 个字。'); $('content')?.focus(); return; }
+
+  for (let i = 1; i <= 2; i++) {
+    const url = value(`link${i}Url`);
+    if (url && !validHttp(url)) {
+      setError(`链接 ${i} 不是有效的 http(s) 地址。`);
+      $(`link${i}Url`)?.focus();
+      return;
+    }
+  }
+
+  if (!$('agree')?.checked) {
+    setError('请先确认原创与授权声明。');
+    return;
+  }
+
+  const card = collectCard();
+  const files = { avatar: null, works: [] };
+
+  setBusy(true);
+  try {
+    const avatarFile = $('avatarFile')?.files?.[0];
+    if (avatarFile) files.avatar = await compressImage(avatarFile);
+
+    const workFile = $('workFile')?.files?.[0];
+    if (workFile) {
+      files.works.push({
+        file: await compressImage(workFile),
+        label: value('workLabel'),
+        caption: value('workCaption')
+      });
+    }
+
+    await submitProfile(card, files);
+    showSuccess();
+  } catch (error) {
+    setError(String(error && error.message ? error.message : '提交失败，请稍后再试。'));
+  } finally {
+    setBusy(false);
+  }
+}
+
+function init() {
+  if (!form) return;
+  initCounters();
+  initPreviews();
+  form.addEventListener('submit', onSubmit);
+
+  $('roleAgain')?.addEventListener('click', () => {
+    resetForm();
+    showForm();
+  });
+
+  if (!communityReady()) {
+    setError('站点还没有配置数据库（缺 anon key），暂时不能提交。');
+    if (submitBtn) submitBtn.disabled = true;
+  }
+}
+
+init();

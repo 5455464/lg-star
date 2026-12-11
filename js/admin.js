@@ -76,6 +76,10 @@ function tagsOf(data) {
   return String(data.tags || '').split(/[,，、]/).map(s => s.trim()).filter(Boolean);
 }
 
+function kindLabel(data) {
+  return data && data.kind === 'role' ? '个人角色卡' : '作者档案';
+}
+
 function fmtDate(value) {
   if (!value) return '';
   const d = new Date(value);
@@ -293,7 +297,7 @@ function avatarHTML(data, cls) {
 function matches(row) {
   if (!search) return true;
   const data = dataOf(row);
-  const text = [row.id, row.name, data.name, data.desc, data.content, tagsOf(data).join(' ')].join(' ').toLowerCase();
+  const text = [row.id, row.name, data.name, data.desc, data.content, kindLabel(data), tagsOf(data).join(' ')].join(' ').toLowerCase();
   return text.includes(search.toLowerCase());
 }
 
@@ -311,7 +315,7 @@ function renderList() {
     const status = row.status || 'pending';
     const desc = String(data.desc || data.content || '').replace(/\s+/g, ' ').slice(0, 120);
     const tags = tagsOf(data).slice(0, 3);
-    const meta = [data.society, data.mainDirection, fmtDate(row.created_at)].filter(Boolean).join(' · ');
+    const meta = [kindLabel(data), data.society, data.mainDirection, fmtDate(row.created_at)].filter(Boolean).join(' · ');
     return `
       <article class="admin-row" data-id="${escapeHTML(row.id)}">
         ${avatarHTML(data, 'admin-avatar')}
@@ -349,7 +353,7 @@ function openDetail(id) {
     <div class="admin-detail-head">
       ${avatarHTML(data, 'admin-detail-avatar')}
       <div>
-        <p class="admin-kicker">${escapeHTML(row.id)} · ${STATUS_LABEL[status] || escapeHTML(status)}</p>
+        <p class="admin-kicker">${escapeHTML(row.id)} · ${kindLabel(data)} · ${STATUS_LABEL[status] || escapeHTML(status)}</p>
         <h2 id="detailTitle">${escapeHTML(data.name || row.name || '未命名')}</h2>
         <p class="admin-detail-sub">${escapeHTML([data.nameEn, data.society, data.societyPosition, data.activePeriod].filter(Boolean).join(' · '))}</p>
       </div>
