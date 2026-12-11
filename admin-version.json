@@ -1,6 +1,6 @@
 {
-  "versionCode": 1,
-  "versionName": "1.0.0",
+  "versionCode": 2,
+  "versionName": "1.1.0",
   "apkUrl": "",
-  "notes": "审核台安装包已迁移到私密仓库，请联系管理员获取，请勿公开转发。"
+  "notes": "审核台已改为快捷版，私密仓库获取；安装前请先卸载旧版。"
 }
