@@ -203,6 +203,16 @@ document.addEventListener('DOMContentLoaded', async () => {
   render();
   renderDataSource();
 
+  // 社区档案是后到的：先在 1.5 秒内把 12 位静态作者画出来，到了再刷新。
+  let communityRefreshed = false;
+  window.addEventListener('lgstar:community', () => {
+    if (communityRefreshed) return;
+    communityRefreshed = true;
+    initRosterProgress();
+    render();
+    renderDataSource();
+  });
+
   // 官方 CARDS 首次渲染后再挂载本地收件箱；传输模块保持按需加载。
   const cardGrid = document.getElementById('cardGrid');
   import('./inbox.js')

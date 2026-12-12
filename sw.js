@@ -4,7 +4,7 @@
    策略：HTML 网络优先回退缓存；静态资源缓存优先并后台更新。
    ============================================ */
 
-const CACHE = 'lgstar-v6';
+const CACHE = 'lgstar-v7';
 const CORE = [
   './',
   './index.html',

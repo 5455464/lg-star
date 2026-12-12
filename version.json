@@ -1,6 +1,6 @@
 {
-  "versionCode": 8,
-  "versionName": "3.0.4",
-  "apkUrl": "https://github.com/5455464/lg-star/releases/download/v3.0.4/LGSTAR-3.0.4.apk",
-  "notes": "新增「作者介绍卡」申请入口与审核类型；沿用作者档案字段格式；保留原前端全部图片与布局。"
+  "versionCode": 9,
+  "versionName": "3.0.5",
+  "apkUrl": "https://github.com/5455464/lg-star/releases/download/v3.0.5/LGSTAR-3.0.5.apk",
+  "notes": "性能优化：社区数据本地缓存、首屏不再等 5 秒；APK 关闭玻璃模糊、资源缓存、去掉重复启动加载。"
 }

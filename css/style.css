@@ -2251,3 +2251,14 @@ body.star012 .work-cap-meta { color: #A99BC4; }
   transition: color .2s, border-color .2s;
 }
 .landing-join-link:hover { color: var(--brand-600); border-color: var(--brand-400); }
+
+/* APK 内置 WebView：关闭液态玻璃模糊，减少中低端机 GPU 负担 */
+html.in-app * {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+html.in-app .anim-fade-up,
+html.in-app .anim-fade-in,
+html.in-app .anim-scale-in {
+  animation-duration: .25s;
+}

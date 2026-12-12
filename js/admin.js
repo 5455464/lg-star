@@ -1,8 +1,10 @@
 /* LG STAR · 审核台
    密码只保存在 sessionStorage，所有数据通过 Supabase RPC 校验；
    页面本身不存任何密钥，anon key 是公开的，真正的权限在数据库函数里。 */
-import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+const { createClient } = window.supabase;
 import { escapeHTML, safeUrl } from './safe.js';
+
+document.documentElement.classList.add('in-app');
 
 const cfg = window.LGSTAR_SUPABASE || {};
 const sb = cfg.url && cfg.anonKey ? createClient(cfg.url, cfg.anonKey) : null;

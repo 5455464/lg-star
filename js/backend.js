@@ -77,19 +77,28 @@ async function bootstrap() {
     if (typeof console !== 'undefined') console.debug('[backend] 使用本地静态数据：', status.error);
   }
 
-  // 社区档案：Supabase 只做增量，不覆盖包内 12 位作者；失败不影响静态站。
+  // 社区档案：先让静态 12 位作者立即渲染，Supabase 结果到了再增量刷新。
   status.community = 0;
   status.communityError = '';
-  try {
-    const community = await loadCommunityCards();
-    community.forEach(card => {
-      if (!CARDS.some(item => item.id === card.id)) CARDS.push(card);
+  loadCommunityCards(1500)
+    .then(community => {
+      community.forEach(card => {
+        if (!CARDS.some(item => item.id === card.id)) CARDS.push(card);
+      });
+      status.community = community.length;
+    })
+    .catch(error => {
+      status.communityError = String(error && error.message ? error.message : error);
+      if (typeof console !== 'undefined') console.debug('[community] 读取失败：', status.communityError);
+    })
+    .finally(() => {
+      status.count = CARDS.length;
+      status.checkedAt = Date.now();
+      try {
+        window.LGSTAR_DATA_SOURCE = status;
+        window.dispatchEvent(new Event('lgstar:community'));
+      } catch (_) { /* 忽略 */ }
     });
-    status.community = community.length;
-  } catch (error) {
-    status.communityError = String(error && error.message ? error.message : error);
-    if (typeof console !== 'undefined') console.debug('[community] 读取失败：', status.communityError);
-  }
   status.count = CARDS.length;
   status.checkedAt = Date.now();
   try {

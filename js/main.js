@@ -18,9 +18,13 @@ document.addEventListener('DOMContentLoaded', async () => {
     const el = document.querySelector(`.landing-stat-num[data-stat="${key}"]`);
     if (el) el.textContent = String(val);
   };
-  setStat('creators', CARDS.length);
-  setStat('ranks', CARD_RANKS.length);
-  setStat('limited', CARDS.filter(c => c.limited).length);
+  const refreshStats = () => {
+    setStat('creators', CARDS.length);
+    setStat('ranks', CARD_RANKS.length);
+    setStat('limited', CARDS.filter(c => c.limited).length);
+  };
+  refreshStats();
+  window.addEventListener('lgstar:community', refreshStats);
 
   // 标题入场动画
   const hero = document.querySelector('.landing-hero');

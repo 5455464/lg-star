@@ -5,6 +5,7 @@
 import './supabase-config.js';
 import { safeUrl } from './safe.js';
 
+const CACHE_KEY = 'lgstar_community_cache_v1';
 const THEMES = new Set(['star008', 'greenwhite', 'star012', 'blackgold', 'star003', 'star009']);
 const PLATFORMS = {
   qq:       { label: 'QQ',   labelEn: 'QQ',       glyph: 'Q', brand: '#12B7F5' },
@@ -107,11 +108,28 @@ function mapRow(row) {
   };
 }
 
-export async function loadCommunityCards() {
+function readCache() {
+  try {
+    const raw = sessionStorage.getItem(CACHE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (!parsed || !Array.isArray(parsed.rows) || !parsed.t) return null;
+    return parsed;
+  } catch (_) { return null; }
+}
+
+function writeCache(rows) {
+  try { sessionStorage.setItem(CACHE_KEY, JSON.stringify({ t: Date.now(), rows })); } catch (_) {}
+}
+
+export async function loadCommunityCards(timeoutMs = 5000) {
   const c = config();
   if (!c) return [];
+  const cached = readCache();
+  // 10 分钟内的结果直接复用，翻页/返回不再等网络。
+  if (cached && Date.now() - cached.t < 10 * 60 * 1000) return cached.rows;
   const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), 5000);
+  const timer = setTimeout(() => ctrl.abort(), timeoutMs);
   try {
     const res = await fetch(
       `${c.url}/rest/v1/${c.table}?select=id,created_at,name,data&status=eq.approved&order=created_at.desc&limit=200`,
@@ -123,7 +141,13 @@ export async function loadCommunityCards() {
     );
     if (!res.ok) throw new Error(`Supabase HTTP ${res.status}`);
     const rows = await res.json();
-    return Array.isArray(rows) ? rows.map(mapRow).filter(Boolean) : [];
+    const cards = Array.isArray(rows) ? rows.map(mapRow).filter(Boolean) : [];
+    writeCache(cards);
+    return cards;
+  } catch (error) {
+    // 网络慢时先用上一次缓存，避免整页被卡住。
+    if (cached) return cached.rows;
+    throw error;
   } finally {
     clearTimeout(timer);
   }
