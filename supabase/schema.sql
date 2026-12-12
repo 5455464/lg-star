@@ -231,3 +231,26 @@ grant execute on function public.lg_admin_stats(text) to anon, authenticated;
 select 'admin functions' as installed, count(*) as n
 from pg_proc
 where proname in ('lg_admin_state','lg_admin_setup','lg_admin_login','lg_admin_list','lg_admin_review','lg_admin_stats');
+
+-- 管理员编辑档案内容/配色（只改 data，不改 id/status）
+create or replace function public.lg_admin_update(p_password text, p_id text, p_data jsonb)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public, extensions, pg_temp
+as $$
+begin
+  if not public.lg_admin_ok(p_password) then
+    raise exception 'unauthorized';
+  end if;
+  if p_data is null or jsonb_typeof(p_data) <> 'object' then
+    raise exception 'invalid data';
+  end if;
+  update public.lg_profiles set data = p_data where id = p_id;
+  if not found then
+    raise exception 'not found';
+  end if;
+  return jsonb_build_object('ok', true, 'id', p_id);
+end;
+$$;
+grant execute on function public.lg_admin_update(text, text, jsonb) to anon;

@@ -13,7 +13,7 @@ import { backendReady, status as backendStatus } from './backend.js';
 function avatarHTML(card) {
   const src = safeUrl(card.avatar);
   if (src) {
-    return `<img src="${escapeHTML(src)}" alt="${escapeHTML(card.name)}" loading="lazy" decoding="async">`;
+    return `<img src="${escapeHTML(src)}" alt="${escapeHTML(card.name)}" loading="lazy" decoding="async" onerror="this.style.display='none'">`;
   }
   return `<div class="card-avatar-mono">${escapeHTML((card.name || '?').slice(0, 1))}</div>`;
 }
@@ -23,13 +23,15 @@ function renderCard(card, index) {
   const rankColor = `rank-${rank}`;
   const limited = card.limited ? 'limited' : '';
   const exclusive = card.exclusive ? 'exclusive' : '';
-  const themeCls = card.theme && /^[a-z0-9]+$/.test(card.theme) ? `theme-${card.theme}` : '';
+  const custom = card.theme === 'custom' && card.colors && /^#[0-9a-f]{6}$/i.test(card.colors.primary) && /^#[0-9a-f]{6}$/i.test(card.colors.accent);
+  const themeCls = custom ? 'theme-custom' : (card.theme && /^[a-z0-9]+$/.test(card.theme) ? `theme-${card.theme}` : '');
+  const customStyle = custom ? ` style="--cc-primary:${card.colors.primary};--cc-accent:${card.colors.accent}"` : '';
   const elite = (rank === 'S' || rank === 'A') ? 'elite' : '';
   const desc = card.desc || card.content?.split('\n\n')[0]?.replace(/[#*\-]/g, '')?.trim() || '';
   const tagsArr = card.tags || [];
 
   return `
-    <article class="author-card card ${themeCls} ${limited} ${exclusive} ${elite} anim-fade-up delay-${((index % 8) + 1)}"
+    <article class="author-card card ${themeCls} ${limited} ${exclusive} ${elite} anim-fade-up delay-${((index % 8) + 1)}"${customStyle}
              data-id="${escapeHTML(card.id)}" data-sfx-hover>
       ${elite ? '<div class="holo-sheen" aria-hidden="true"></div>' : ''}
       <div class="card-number-bar">

@@ -6,6 +6,35 @@ import { submitProfile, communityReady } from './community.js';
 
 const $ = id => document.getElementById(id);
 const value = id => String($(id)?.value || '').trim();
+const HEX = /^#[0-9a-f]{6}$/i;
+
+function syncColor(pickId, textId) {
+  const pick = $(pickId), text = $(textId);
+  if (!pick || !text) return;
+  const fromPick = () => { text.value = pick.value.toUpperCase(); };
+  const fromText = () => {
+    let v = text.value.trim();
+    if (v && !v.startsWith('#')) v = '#' + v;
+    if (HEX.test(v)) { pick.value = v; text.value = v.toUpperCase(); }
+  };
+  pick.addEventListener('input', fromPick);
+  text.addEventListener('blur', fromText);
+  text.addEventListener('input', () => { if (HEX.test(text.value.trim())) pick.value = text.value.trim(); });
+}
+
+const useDefaultTheme = $('useDefaultTheme');
+const colorPrimary = $('colorPrimary');
+const colorAccent = $('colorAccent');
+const themeSelect = $('theme');
+function syncThemeMode() {
+  const custom = useDefaultTheme && !useDefaultTheme.checked;
+  [colorPrimary, colorAccent, $('colorPrimaryPick'), $('colorAccentPick'), themeSelect].forEach(el => {
+    if (el) el.disabled = !custom ? (el === themeSelect ? false : true) : (el === themeSelect ? true : false);
+  });
+}
+syncColor('colorPrimaryPick', 'colorPrimary');
+syncColor('colorAccentPick', 'colorAccent');
+if (useDefaultTheme) { useDefaultTheme.addEventListener('change', syncThemeMode); syncThemeMode(); }
 
 const form = $('joinForm');
 const success = $('joinSuccess');
@@ -69,7 +98,12 @@ function collectCard() {
     tags: value('tags'),
     desc: value('desc'),
     content: value('content'),
-    theme: value('theme'),
+    useDefaultTheme: useDefaultTheme ? useDefaultTheme.checked : true,
+    theme: (useDefaultTheme && !useDefaultTheme.checked) ? 'custom' : value('theme'),
+    colors: (useDefaultTheme && !useDefaultTheme.checked) ? {
+      primary: (value('colorPrimary') || '').toUpperCase(),
+      accent: (value('colorAccent') || '').toUpperCase()
+    } : null,
     accounts,
     links,
     works: []
@@ -223,6 +257,14 @@ async function onSubmit(event) {
 
   const content = value('content');
   if (content.length < 10) { setError('详细介绍至少写 10 个字。'); $('content')?.focus(); return; }
+
+  if (useDefaultTheme && !useDefaultTheme.checked) {
+    if (!HEX.test(value('colorPrimary')) || !HEX.test(value('colorAccent'))) {
+      setError('自填配色需要两个有效的 #RRGGBB 颜色码。');
+      $('colorPrimary')?.focus();
+      return;
+    }
+  }
 
   for (let i = 1; i <= 2; i++) {
     const url = value(`link${i}Url`);

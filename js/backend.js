@@ -80,7 +80,7 @@ async function bootstrap() {
   // 社区档案：先让静态 12 位作者立即渲染，Supabase 结果到了再增量刷新。
   status.community = 0;
   status.communityError = '';
-  loadCommunityCards(1500)
+  loadCommunityCards(6000)
     .then(community => {
       community.forEach(card => {
         if (!CARDS.some(item => item.id === card.id)) CARDS.push(card);

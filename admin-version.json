@@ -1,6 +1,6 @@
 {
-  "versionCode": 9,
-  "versionName": "3.0.5",
-  "apkUrl": "https://github.com/5455464/lg-star-admin/releases/download/v3.0.5/LGSTAR-Admin-3.0.5.apk",
-  "notes": "性能优化：社区数据本地缓存、首屏不再等 5 秒；APK 关闭玻璃模糊、资源缓存、去掉重复启动加载。"
+  "versionCode": 10,
+  "versionName": "3.1.0",
+  "apkUrl": "https://github.com/5455464/lg-star-admin/releases/download/v3.1.0/LGSTAR-Admin-3.1.0.apk",
+  "notes": "审核台可编辑档案与配色，配色缓存即时失效。"
 }

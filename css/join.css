@@ -344,3 +344,13 @@ body.join-page {
 @media (prefers-reduced-motion: reduce) {
   .join-btn, .join-field input, .join-field textarea, .join-field select { transition: none; }
 }
+
+/* 用户自填双色 */
+.join-inline { margin-top: 2px; }
+.join-color-row { display: flex; gap: 8px; align-items: center; }
+.join-color-row input[type="color"] {
+  width: 46px; height: 42px; padding: 3px; border-radius: 10px;
+  border: 1px solid var(--line, #D9CFBD); background: #fff; cursor: pointer; flex: none;
+}
+.join-color-row input[type="text"] { flex: 1; min-width: 0; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+.join-color-row input:disabled, .join-field input:disabled { opacity: .45; cursor: not-allowed; }

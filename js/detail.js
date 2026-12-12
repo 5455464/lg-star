@@ -9,6 +9,7 @@ import { bindAudio, vibrate, SFX } from './audio.js';
 import { initDock } from './dock.js';
 import { mountCardStudio } from './cardmaker.js';
 import { backendReady } from './backend.js';
+import { loadCommunityCards } from './community.js';
 
 /* 极简 Markdown 解析 —— 支持 ## / ** / - */
 function parseMD(md) {
@@ -132,7 +133,7 @@ function renderWorks(works) {
     const src = safeUrl(w.img);
     return `
     <figure class="work-card" data-sfx-hover>
-      <img src="${escapeHTML(src)}" alt="${escapeHTML(w.alt || w.label || '代表作')}" loading="lazy" decoding="async">
+      <img src="${escapeHTML(src)}" alt="${escapeHTML(w.alt || w.label || '代表作')}" loading="lazy" decoding="async" onerror="this.closest('.work-card').style.display='none'">
       <figcaption class="work-cap">
         <span class="work-cap-label">${escapeHTML(w.label || '代表作')}</span>
         <span class="work-cap-meta">${escapeHTML(w.caption || '')}</span>
@@ -314,7 +315,12 @@ document.addEventListener('DOMContentLoaded', async () => {
     card = localCardFromRecord(localRecord);
   } else {
     card = findById(id);
-    if (!card && CARDS.length > 0) card = CARDS[0];
+    if (!card) {
+      try {
+        const community = await loadCommunityCards(6000);
+        card = community.find(c => c.id === id);
+      } catch (_) { /* 离线时继续走静态数据 */ }
+    }
     if (!card) {
       document.body.innerHTML = '<div style="padding:80px;text-align:center;color:#6B6B6B">卡片未找到 / Card not found</div>';
       return;
@@ -326,6 +332,11 @@ document.addEventListener('DOMContentLoaded', async () => {
   // 主题
   const themeMeta = THEME_META[card.theme];
   if (themeMeta) document.body.classList.add(themeMeta.bodyClass);
+  if (card.theme === 'custom' && card.colors && /^#[0-9a-f]{6}$/i.test(card.colors.primary) && /^#[0-9a-f]{6}$/i.test(card.colors.accent)) {
+    document.body.classList.add('theme-custom');
+    document.body.style.setProperty('--cc-primary', card.colors.primary);
+    document.body.style.setProperty('--cc-accent', card.colors.accent);
+  }
 
   // 短编号（水印 / 角标）
   const no = card.isLocal ? 'LOCAL' : String(card.ids?.[0] || card.id).replace(/\D/g, '').slice(-3) || '000';

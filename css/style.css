@@ -2262,3 +2262,24 @@ html.in-app .anim-fade-in,
 html.in-app .anim-scale-in {
   animation-duration: .25s;
 }
+
+/* 用户自填双色主题：--cc-primary 主色 / --cc-accent 辅色 */
+.author-card.theme-custom {
+  border-color: color-mix(in srgb, var(--cc-accent) 55%, transparent);
+  background: color-mix(in srgb, var(--cc-primary) 8%, #FFFDF7);
+}
+.author-card.theme-custom .card-number-bar { background: var(--cc-primary); border-bottom: none; }
+.author-card.theme-custom .card-number { color: color-mix(in srgb, var(--cc-accent) 30%, #FFFFFF); }
+.author-card.theme-custom .card-rank-badge { background: var(--cc-accent); color: #14110A; border-color: var(--cc-primary); }
+.author-card.theme-custom .card-avatar-area { background: color-mix(in srgb, var(--cc-primary) 16%, #FFFDF7); border-color: color-mix(in srgb, var(--cc-accent) 60%, transparent); }
+.author-card.theme-custom .card-name { color: color-mix(in srgb, var(--cc-primary) 70%, #14110A); }
+.author-card.theme-custom .card-name-en { color: color-mix(in srgb, var(--cc-primary) 45%, #6B6255); }
+.author-card.theme-custom .card-desc { color: color-mix(in srgb, var(--cc-primary) 35%, #4F4A42); }
+.author-card.theme-custom .card-tag { background: color-mix(in srgb, var(--cc-accent) 18%, transparent); color: color-mix(in srgb, var(--cc-primary) 60%, #14110A); }
+.author-card.theme-custom.limited::before { background: var(--cc-accent); color: #14110A; }
+body.theme-custom { background: color-mix(in srgb, var(--cc-primary) 7%, #FFFDF7); }
+body.theme-custom .detail-title { color: color-mix(in srgb, var(--cc-primary) 75%, #14110A); }
+body.theme-custom .detail-lead { color: color-mix(in srgb, var(--cc-primary) 35%, #4F4A42); }
+body.theme-custom .detail-section { border-color: color-mix(in srgb, var(--cc-accent) 35%, transparent); }
+body.theme-custom .detail-rank, body.theme-custom .record-btn { background: var(--cc-primary); color: #fff; }
+body.theme-custom .detail-tag { background: color-mix(in srgb, var(--cc-accent) 20%, transparent); color: color-mix(in srgb, var(--cc-primary) 65%, #14110A); }

@@ -256,6 +256,29 @@
               <option value="star009">纸墨 · Paper Ink</option>
             </select>
           </div>
+
+          <div class="join-field full">
+            <label class="join-check join-inline">
+              <input type="checkbox" id="useDefaultTheme" checked>
+              <span>使用默认配色；取消后可在下面自填两个颜色码</span>
+            </label>
+          </div>
+
+          <div class="join-field">
+            <label for="colorPrimary">主色 Hex</label>
+            <div class="join-color-row">
+              <input type="color" id="colorPrimaryPick" value="#8A5A2B" aria-label="选择主色">
+              <input type="text" id="colorPrimary" name="colorPrimary" maxlength="7" value="#8A5A2B" placeholder="#8A5A2B" spellcheck="false">
+            </div>
+          </div>
+
+          <div class="join-field">
+            <label for="colorAccent">辅色 Hex</label>
+            <div class="join-color-row">
+              <input type="color" id="colorAccentPick" value="#C9A24B" aria-label="选择辅色">
+              <input type="text" id="colorAccent" name="colorAccent" maxlength="7" value="#C9A24B" placeholder="#C9A24B" spellcheck="false">
+            </div>
+          </div>
         </div>
 
         <label class="join-check">

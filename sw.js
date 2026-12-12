@@ -4,7 +4,11 @@
    策略：HTML 网络优先回退缓存；静态资源缓存优先并后台更新。
    ============================================ */
 
-const CACHE = 'lgstar-v7';
+<<<<<<< HEAD
+const CACHE = 'lgstar-v8';
+=======
+const CACHE = 'lgstar-v8';
+>>>>>>> 03bd5cc (3.1.0: custom colors, community detail images, admin edit)
 const CORE = [
   './',
   './index.html',

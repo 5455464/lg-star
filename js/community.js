@@ -3,7 +3,7 @@
    只负责把数据库行整理成站点卡片；渲染层仍会自行转义。
    ============================================ */
 import './supabase-config.js';
-import { safeUrl } from './safe.js';
+import { safeUrl, safeColor } from './safe.js';
 
 const CACHE_KEY = 'lgstar_community_cache_v1';
 const THEMES = new Set(['star008', 'greenwhite', 'star012', 'blackgold', 'star003', 'star009']);
@@ -47,7 +47,12 @@ function mapRow(row) {
   if (!name) return null;
   const desc = clean(d.desc, 200);
   const content = clean(d.content, 4000) || desc;
-  const theme = THEMES.has(d.theme) ? d.theme : 'star008';
+  const useDefaultTheme = d.useDefaultTheme !== false;
+  const rawColors = d.colors && typeof d.colors === 'object' ? d.colors : null;
+  const colors = rawColors && safeColor(rawColors.primary) === rawColors.primary && safeColor(rawColors.accent) === rawColors.accent
+    ? { primary: rawColors.primary, accent: rawColors.accent }
+    : null;
+  const theme = (!useDefaultTheme && colors) ? 'custom' : (THEMES.has(d.theme) ? d.theme : 'star008');
   const kind = (d.kind === 'intro' || d.kind === 'role') ? 'intro' : 'author';
 
   const accounts = (Array.isArray(d.accounts) ? d.accounts : []).map(a => {
@@ -84,6 +89,8 @@ function mapRow(row) {
     limited: false,
     exclusive: false,
     theme,
+    useDefaultTheme,
+    colors,
     avatar: safeUrl(d.avatar),
     name,
     nameEn: clean(d.nameEn, 60),
@@ -212,7 +219,16 @@ export async function submitProfile(card, files = {}) {
   data.tags = list(data.tags, 6, 20);
   data.accounts = (Array.isArray(data.accounts) ? data.accounts : []).filter(a => a && a.handle).slice(0, 6);
   data.links = (Array.isArray(data.links) ? data.links : []).filter(l => l && l.url).slice(0, 4);
-  data.theme = THEMES.has(data.theme) ? data.theme : 'star008';
+  data.useDefaultTheme = data.useDefaultTheme !== false;
+  if (data.useDefaultTheme) {
+    data.theme = THEMES.has(data.theme) ? data.theme : 'star008';
+    data.colors = null;
+  } else {
+    const primary = safeColor(data.colors && data.colors.primary);
+    const accent = safeColor(data.colors && data.colors.accent);
+    data.theme = 'custom';
+    data.colors = { primary, accent };
+  }
   data.works = [];
 
   if (files.avatar) data.avatar = await upload(files.avatar, 'avatar', 0);

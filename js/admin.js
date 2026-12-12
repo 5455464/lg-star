@@ -383,6 +383,7 @@ function openDetail(id) {
       <h3>审核</h3>
       <p class="admin-detail-sub">提交于 ${escapeHTML(fmtDate(row.created_at))}${row.reviewed_at ? ` · 审核于 ${escapeHTML(fmtDate(row.reviewed_at))}` : ''}</p>
       <div class="admin-detail-actions">
+        <button class="admin-action ghost" type="button" data-act="edit" data-id="${escapeHTML(row.id)}">编辑档案</button>
         ${status !== 'approved' ? `<button class="admin-action ok" type="button" data-act="approve" data-id="${escapeHTML(row.id)}">通过并公开</button>` : ''}
         ${status !== 'rejected' ? `<button class="admin-action no" type="button" data-act="reject" data-id="${escapeHTML(row.id)}">拒绝</button>` : ''}
         ${status !== 'pending' ? `<button class="admin-action ghost" type="button" data-act="pending" data-id="${escapeHTML(row.id)}">设为待审核</button>` : ''}
@@ -391,6 +392,81 @@ function openDetail(id) {
 
   el.detail.hidden = false;
   document.body.style.overflow = 'hidden';
+}
+
+
+let editingId = null;
+let editingData = null;
+
+function openEditor(id) {
+  const row = rows.find(r => r.id === id);
+  if (!row) return;
+  const d = dataOf(row);
+  editingId = id; editingData = d;
+  const useDefault = d.useDefaultTheme !== false;
+  const colors = d.colors || {};
+  const primary = /^#[0-9a-f]{6}$/i.test(colors.primary || '') ? colors.primary : '#8A5A2B';
+  const accent = /^#[0-9a-f]{6}$/i.test(colors.accent || '') ? colors.accent : '#C9A24B';
+  const themes = [['star008','紫粉'],['greenwhite','绿白'],['star012','黑紫'],['blackgold','黑金'],['star003','黑红'],['star009','纸墨']];
+  el.detailBody.innerHTML = `
+    <div class="admin-detail-head">
+      <p class="admin-kicker">${escapeHTML(row.id)} · 编辑档案</p>
+      <h2 id="detailTitle">修改 ${escapeHTML(d.name || row.name || '未命名')}</h2>
+    </div>
+    <div class="admin-editor">
+      <label>作者名<input id="edName" maxlength="40" value="${escapeHTML(d.name || row.name || '')}"></label>
+      <label>一句话简介<input id="edDesc" maxlength="200" value="${escapeHTML(d.desc || '')}"></label>
+      <label>详细介绍<textarea id="edContent" rows="8">${escapeHTML(d.content || '')}</textarea></label>
+      <label>默认主题<select id="edTheme">${themes.map(([v,n]) => `<option value="${v}" ${d.theme===v?'selected':''}>${n}</option>`).join('')}</select></label>
+      <label class="admin-editor-check"><input type="checkbox" id="edDefault" ${useDefault?'checked':''}> 使用默认配色</label>
+      <div class="admin-editor-colors">
+        <label>主色<input id="edPrimary" maxlength="7" value="${primary}" spellcheck="false"></label>
+        <label>辅色<input id="edAccent" maxlength="7" value="${accent}" spellcheck="false"></label>
+      </div>
+      <p class="admin-detail-sub">自定义配色需两个 #RRGGBB；取消默认配色后卡片使用自填色。</p>
+      <div class="admin-detail-actions">
+        <button class="admin-action ok" type="button" data-act="save-edit">保存修改</button>
+        <button class="admin-action ghost" type="button" data-act="cancel-edit">取消</button>
+      </div>
+    </div>`;
+  el.detail.hidden = false;
+  document.body.style.overflow = 'hidden';
+  const def = document.getElementById('edDefault');
+  const sync = () => {
+    const off = !def.checked;
+    ['edPrimary','edAccent','edTheme'].forEach(k => { const e=document.getElementById(k); if(e) e.disabled = off ? (k==='edTheme') : (k!=='edTheme'); });
+  };
+  def.addEventListener('change', sync); sync();
+}
+
+async function saveEdit() {
+  if (!editingId || !editingData) return;
+  const name = document.getElementById('edName').value.trim();
+  if (!name) { toast('作者名不能为空'); return; }
+  const useDefault = document.getElementById('edDefault').checked;
+  const theme = document.getElementById('edTheme').value;
+  const primary = document.getElementById('edPrimary').value.trim().toUpperCase();
+  const accent = document.getElementById('edAccent').value.trim().toUpperCase();
+  const hex = /^#[0-9A-F]{6}$/;
+  if (!useDefault && (!hex.test(primary) || !hex.test(accent))) { toast('颜色码必须是 #RRGGBB'); return; }
+  const next = {
+    ...editingData,
+    name,
+    desc: document.getElementById('edDesc').value.trim().slice(0, 200),
+    content: document.getElementById('edContent').value.trim().slice(0, 4000),
+    useDefaultTheme: useDefault,
+    theme: useDefault ? theme : 'custom',
+    colors: useDefault ? null : { primary, accent }
+  };
+  try {
+    await rpc('lg_admin_update', { p_password: password, p_id: editingId, p_data: next });
+    localStorage.removeItem('lgstar_community_cache_v1');
+    toast('已保存修改');
+    closeDetail();
+    await loadAll();
+  } catch (err) {
+    toast('保存失败：' + err.message);
+  }
 }
 
 function closeDetail() {
@@ -424,6 +500,7 @@ async function review(id, status) {
       await rpc('lg_admin_review', { p_password: password, p_id: id, p_status: status });
       closeConfirm();
       closeDetail();
+      localStorage.removeItem('lgstar_community_cache_v1');
       toast(status === 'approved' ? '已通过，档案会出现在档案库。' : status === 'rejected' ? '已拒绝。' : '已退回待审核。');
       await loadAll();
     } catch (err) {
@@ -439,6 +516,9 @@ function handleAction(target) {
   const id = btn.getAttribute('data-id');
   const act = btn.getAttribute('data-act');
   if (act === 'view') { openDetail(id); return; }
+  if (act === 'edit') { openEditor(id); return; }
+  if (act === 'save-edit') { saveEdit(); return; }
+  if (act === 'cancel-edit') { closeDetail(); return; }
   if (act === 'approve' || act === 'reject' || act === 'pending') {
     review(id, act === 'approve' ? 'approved' : act === 'reject' ? 'rejected' : 'pending');
   }
