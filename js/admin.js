@@ -77,7 +77,7 @@ function tagsOf(data) {
 }
 
 function kindLabel(data) {
-  return data && data.kind === 'role' ? '个人角色卡' : '作者档案';
+  return data && (data.kind === 'intro' || data.kind === 'role') ? '作者介绍卡' : '作者档案';
 }
 
 function fmtDate(value) {

@@ -47,7 +47,7 @@ function mapRow(row) {
   const desc = clean(d.desc, 200);
   const content = clean(d.content, 4000) || desc;
   const theme = THEMES.has(d.theme) ? d.theme : 'star008';
-  const kind = d.kind === 'role' ? 'role' : 'author';
+  const kind = (d.kind === 'intro' || d.kind === 'role') ? 'intro' : 'author';
 
   const accounts = (Array.isArray(d.accounts) ? d.accounts : []).map(a => {
     const p = PLATFORMS[a && a.platform];
@@ -73,7 +73,7 @@ function mapRow(row) {
     return { label: clean(l.label, 40) || '外部链接', url };
   }).filter(Boolean).slice(0, 4);
 
-  const tags = [...new Set([kind === 'role' ? '角色卡' : '社区投稿', ...list(d.tags, 6, 20)])].slice(0, 8);
+  const tags = [...new Set([kind === 'intro' ? '作者介绍卡' : '社区投稿', ...list(d.tags, 6, 20)])].slice(0, 8);
 
   return {
     id,
@@ -170,7 +170,7 @@ export async function submitProfile(card, files = {}) {
   };
 
   const data = { ...card };
-  data.kind = data.kind === 'role' ? 'role' : 'author';
+  data.kind = (data.kind === 'intro' || data.kind === 'role') ? 'intro' : 'author';
   data.name = clean(data.name, 40);
   data.nameEn = clean(data.nameEn, 60);
   data.desc = clean(data.desc, 200);

@@ -20,7 +20,8 @@ function setError(message) {
 function setBusy(busy) {
   if (!submitBtn) return;
   submitBtn.disabled = busy;
-  submitBtn.textContent = busy ? '提交中…' : '提交档案 · Submit';
+  const label = submitBtn.dataset.label || '提交档案 · Submit';
+  submitBtn.textContent = busy ? '提交中…' : label;
 }
 
 function showSuccess() {
@@ -52,6 +53,7 @@ function collectCard() {
   }
 
   return {
+    kind: value('profileKind') === 'intro' ? 'intro' : 'author',
     name: value('name'),
     nameEn: value('nameEn'),
     aliases: value('aliases'),
