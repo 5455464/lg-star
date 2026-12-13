@@ -57,6 +57,19 @@
 
       <div class="admin-stats" id="adminStats" aria-live="polite"></div>
 
+      <details class="admin-account-tool">
+        <summary>作者账号 · 重置密码</summary>
+        <form id="accountResetForm" class="admin-account-form">
+          <p class="admin-note">作者没有邮箱/手机找回，忘记密码时由你在这里重置。重置后该账号所有登录会话失效。</p>
+          <label class="admin-label" for="resetUser">作者用户名</label>
+          <input class="admin-input" id="resetUser" autocomplete="off" maxlength="20" placeholder="3–20 位英文 / 数字 / 下划线" required>
+          <label class="admin-label" for="resetPass">新密码</label>
+          <input class="admin-input" id="resetPass" type="password" autocomplete="new-password" minlength="8" placeholder="至少 8 位" required>
+          <p class="admin-error" id="resetError" role="alert"></p>
+          <button class="admin-secondary" id="resetBtn" type="submit">重置该账号密码</button>
+        </form>
+      </details>
+
       <div class="admin-toolbar">
         <div class="admin-tabs" role="tablist" aria-label="审核状态">
           <button class="admin-tab is-on" data-filter="pending" type="button" role="tab" aria-selected="true">待审核</button>

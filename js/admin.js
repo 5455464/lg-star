@@ -47,7 +47,12 @@ const el = {
   confirmTitle: $('#confirmTitle'),
   confirmOk: $('#confirmOk'),
   confirmCancel: $('#confirmCancel'),
-  toast: $('#adminToast')
+  toast: $('#adminToast'),
+  resetForm: $('#accountResetForm'),
+  resetUser: $('#resetUser'),
+  resetPass: $('#resetPass'),
+  resetError: $('#resetError'),
+  resetBtn: $('#resetBtn')
 };
 
 function readKeyFromLocation() {
@@ -569,3 +574,27 @@ document.addEventListener('keydown', (e) => {
 });
 
 boot();
+
+
+/* 作者账号重置密码 */
+el.resetForm?.addEventListener('submit', async event => {
+  event.preventDefault();
+  if (el.resetError) el.resetError.textContent = '';
+  const username = String(el.resetUser?.value || '').trim();
+  const newPassword = String(el.resetPass?.value || '');
+  if (!username || newPassword.length < 8) {
+    if (el.resetError) el.resetError.textContent = '用户名不能为空，新密码至少 8 位。';
+    return;
+  }
+  if (el.resetBtn) el.resetBtn.disabled = true;
+  try {
+    await rpc('lg_admin_reset_password', { p_password: password, p_username: username, p_new_password: newPassword });
+    if (el.resetError) el.resetError.textContent = '';
+    el.resetForm.reset();
+    toast('密码已重置，该账号旧会话已失效。');
+  } catch (error) {
+    if (el.resetError) el.resetError.textContent = String(error?.message || '重置失败');
+  } finally {
+    if (el.resetBtn) el.resetBtn.disabled = false;
+  }
+});

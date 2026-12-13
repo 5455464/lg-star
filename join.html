@@ -20,6 +20,7 @@
     <nav class="join-nav">
       <a href="browse.html">档案库</a>
       <a href="join.html" aria-current="page">创建档案</a>
+      <a href="login.html">登录</a>
     </nav>
   </header>
 
@@ -38,6 +39,11 @@
         <span>可附头像 / 代表作</span>
       </div>
     </section>
+
+    <div class="join-auth-banner" id="joinAuthBanner" hidden>
+      提交档案需要先登录。用户名 + 密码即可，不需要邮箱或手机号。
+      <a href="login.html?next=join.html">去登录 / 注册 →</a>
+    </div>
 
     <form id="joinForm" class="join-form" novalidate>
       <!-- 机器人陷阱：真人看不到，也不要填 -->

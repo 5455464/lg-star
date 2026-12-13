@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>登录 · LG STAR</title>
+<meta name="theme-color" content="#F4EBDD">
+<link rel="stylesheet" href="css/join.css">
+<link rel="stylesheet" href="css/login.css">
+</head>
+<body class="auth-page">
+<header class="auth-top">
+  <a class="auth-brand" href="index.html"><span class="auth-mark">⌁</span> LG STAR</a>
+  <nav class="auth-nav">
+    <a href="browse.html">档案库</a>
+    <a href="join.html">创建档案</a>
+    <a href="intro.html">作者介绍卡</a>
+  </nav>
+</header>
+
+<main class="auth-main">
+  <section class="auth-intro">
+    <p class="auth-kicker">AUTHOR ACCOUNT · 作者账号</p>
+    <h1>登录后，<br>你的档案才真正属于你。</h1>
+    <p>用户名 + 密码登录，不需要邮箱或手机号。账号用于提交、查看自己的审核状态和修改密码；公开档案仍然要经过管理员审核。</p>
+  </section>
+
+  <section class="auth-card" id="authCard">
+    <div class="auth-tabs" role="tablist">
+      <button type="button" class="auth-tab is-active" data-tab="login">登录</button>
+      <button type="button" class="auth-tab" data-tab="register">注册</button>
+    </div>
+
+    <form class="auth-form" id="loginForm" autocomplete="on">
+      <label>用户名<input id="loginUser" name="username" autocomplete="username" maxlength="20" placeholder="3–20 位英文 / 数字 / 下划线" required></label>
+      <label>密码<input id="loginPass" name="password" type="password" autocomplete="current-password" minlength="8" placeholder="至少 8 位" required></label>
+      <p class="auth-error" id="authError" role="alert"></p>
+      <button class="auth-submit" type="submit">登录 · Sign in</button>
+    </form>
+
+    <form class="auth-form" id="registerForm" autocomplete="on" hidden>
+      <label>用户名<input id="regUser" name="username" autocomplete="username" maxlength="20" placeholder="3–20 位英文 / 数字 / 下划线" required></label>
+      <label>密码<input id="regPass" name="password" type="password" autocomplete="new-password" minlength="8" placeholder="至少 8 位" required></label>
+      <label>再输一次<input id="regPass2" name="password2" type="password" autocomplete="new-password" minlength="8" placeholder="再输一次密码" required></label>
+      <p class="auth-hint">没有邮箱验证；忘记密码只能由管理员重置。请把密码记好。</p>
+      <p class="auth-error" id="regError" role="alert"></p>
+      <button class="auth-submit" type="submit">创建账号 · Create</button>
+    </form>
+
+    <div class="auth-session" id="authSession" hidden>
+      <p class="auth-kicker">SIGNED IN · 已登录</p>
+      <h2 id="sessionName">@</h2>
+      <div class="auth-session-links">
+        <a class="auth-submit" href="account.html">我的档案</a>
+        <a class="auth-submit ghost" href="join.html">再提交一份</a>
+        <button class="auth-submit ghost" type="button" id="logoutBtn">退出登录</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="auth-foot">LG STAR · AUTHOR ACCOUNT <a href="index.html">返回首页</a></footer>
+<script type="module" src="js/auth.js"></script>
+</body>
+</html>

@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>我的档案 · LG STAR</title>
+<meta name="theme-color" content="#F4EBDD">
+<link rel="stylesheet" href="css/join.css">
+<link rel="stylesheet" href="css/login.css">
+</head>
+<body class="auth-page">
+<header class="auth-top">
+  <a class="auth-brand" href="index.html"><span class="auth-mark">⌁</span> LG STAR</a>
+  <nav class="auth-nav">
+    <a href="browse.html">档案库</a>
+    <a href="join.html">创建档案</a>
+    <a href="intro.html">作者介绍卡</a>
+    <a href="login.html">账号</a>
+  </nav>
+</header>
+
+<main class="auth-main account-main">
+  <section class="auth-intro">
+    <p class="auth-kicker">MY PROFILE · 我的档案</p>
+    <h1 id="accountTitle">正在确认账号…</h1>
+    <p id="accountHint">登录后，这里会显示你提交过的档案和审核状态。</p>
+    <div class="account-actions">
+      <a class="auth-submit" href="join.html">创建作者档案</a>
+      <a class="auth-submit ghost" href="intro.html">创建作者介绍卡</a>
+    </div>
+  </section>
+
+  <section class="auth-card" id="accountCard">
+    <div id="accountLoading" class="account-loading">正在读取…</div>
+    <div id="accountEmpty" class="account-empty" hidden>
+      <h2>还没有提交过档案</h2>
+      <p>账号已经登录，但还没有档案。先去创建一份，提交后会进入审核队列。</p>
+    </div>
+    <div id="accountProfile" class="account-profile" hidden>
+      <p class="auth-kicker">CURRENT PROFILE · 当前档案</p>
+      <h2 id="profileName"></h2>
+      <p id="profileMeta" class="account-meta"></p>
+      <a id="profileLink" class="auth-submit" href="browse.html">查看档案</a>
+    </div>
+
+    <details class="account-password">
+      <summary>修改密码</summary>
+      <form id="passwordForm" class="auth-form" autocomplete="on">
+        <label>原密码<input id="oldPass" type="password" autocomplete="current-password" required></label>
+        <label>新密码<input id="newPass" type="password" autocomplete="new-password" minlength="8" required></label>
+        <p class="auth-error" id="passError" role="alert"></p>
+        <button class="auth-submit" type="submit">保存新密码</button>
+      </form>
+    </details>
+
+    <button class="auth-submit ghost" type="button" id="accountLogout">退出登录</button>
+  </section>
+</main>
+
+<footer class="auth-foot">LG STAR · AUTHOR ACCOUNT <a href="index.html">返回首页</a></footer>
+<script type="module" src="js/account.js"></script>
+</body>
+</html>

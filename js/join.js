@@ -3,6 +3,7 @@
    表单收集 / 图片压缩 / 提交到 Supabase
    ============================================ */
 import { submitProfile, communityReady } from './community.js';
+import { authToken, normalizeError } from './auth.js';
 
 const $ = id => document.getElementById(id);
 const value = id => String($(id)?.value || '').trim();
@@ -280,6 +281,13 @@ async function onSubmit(event) {
     return;
   }
 
+  const token = authToken();
+  if (!token) {
+    $('joinAuthBanner') && ($('joinAuthBanner').hidden = false);
+    setError('请先登录后再提交档案；登录在页面顶部。');
+    return;
+  }
+
   const card = collectCard();
   const files = { avatar: null, works: [] };
 
@@ -297,10 +305,10 @@ async function onSubmit(event) {
       });
     }
 
-    await submitProfile(card, files);
+    await submitProfile(card, files, token);
     showSuccess();
   } catch (error) {
-    setError(String(error && error.message ? error.message : '提交失败，请稍后再试。'));
+    setError(normalizeError(error && error.message ? error.message : '提交失败，请稍后再试。'));
   } finally {
     setBusy(false);
   }
@@ -320,6 +328,10 @@ function init() {
   if (!communityReady()) {
     setError('站点还没有配置数据库（缺 anon key），暂时不能提交。');
     if (submitBtn) submitBtn.disabled = true;
+    return;
+  }
+  if (!authToken()) {
+    $('joinAuthBanner') && ($('joinAuthBanner').hidden = false);
   }
 }
 

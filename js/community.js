@@ -174,7 +174,7 @@ function randomId() {
   return `${Date.now()}-${Math.random().toString(36).slice(2)}`;
 }
 
-export async function submitProfile(card, files = {}) {
+export async function submitProfile(card, files = {}, token = '') {
   const c = config();
   if (!c) throw new Error('站点还没有配置 Supabase（缺少 anon key），暂时不能提交。');
 
@@ -247,6 +247,23 @@ export async function submitProfile(card, files = {}) {
     });
   }
 
+  if (token) {
+    // 登录用户：走 RPC，档案会绑定到 user_id，且只能提交待审核状态。
+    const res = await fetch(`${c.url}/rest/v1/rpc/lg_submit_profile`, {
+      method: 'POST',
+      headers: {
+        apikey: c.anonKey,
+        Authorization: `Bearer ${c.anonKey}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ p_token: token, p_data: data })
+    });
+    if (!res.ok) throw new Error(`提交失败：${await errorText(res)}`);
+    const result = await res.json();
+    return result && result.id ? result : true;
+  }
+
+  // 兼容旧版：未登录直接写入（新表单会先要求登录）。
   const res = await fetch(`${c.url}/rest/v1/${c.table}`, {
     method: 'POST',
     headers: {

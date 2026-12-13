@@ -4,11 +4,7 @@
    策略：HTML 网络优先回退缓存；静态资源缓存优先并后台更新。
    ============================================ */
 
-<<<<<<< HEAD
-const CACHE = 'lgstar-v8';
-=======
-const CACHE = 'lgstar-v8';
->>>>>>> 03bd5cc (3.1.0: custom colors, community detail images, admin edit)
+const CACHE = 'lgstar-v9';
 const CORE = [
   './',
   './index.html',
@@ -18,10 +14,13 @@ const CORE = [
   './dev.html',
   './join.html',
   './intro.html',
+  './login.html',
+  './account.html',
   './css/style.css',
   './css/dev.css',
   './css/join.css',
   './css/intro.css',
+  './css/login.css',
   './js/main.js',
   './js/boot.js',
   './js/audio.js',
@@ -30,6 +29,8 @@ const CORE = [
   './js/safe.js',
   './js/supabase-config.js',
   './js/community.js',
+  './js/auth.js',
+  './js/account.js',
   './js/join.js',
   './js/dock.js',
   './js/browse.js',

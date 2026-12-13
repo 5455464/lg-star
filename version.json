@@ -1,6 +1,6 @@
 {
-  "versionCode": 10,
-  "versionName": "3.1.0",
-  "apkUrl": "https://github.com/5455464/lg-star/releases/download/v3.1.0/LGSTAR-3.1.0.apk",
-  "notes": "作者自填双色、审核通过头像/多图修复、审核台可编辑档案与配色。"
+  "versionCode": 11,
+  "versionName": "3.2.0",
+  "apkUrl": "https://github.com/5455464/lg-star/releases/download/v3.2.0/LGSTAR-3.2.0.apk",
+  "notes": "作者用户名+密码登录、我的档案、密码修改/管理员重置、申请与审核状态。"
 }

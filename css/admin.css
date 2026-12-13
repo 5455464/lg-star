@@ -258,3 +258,9 @@
 .admin-editor-colors { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .admin-editor-colors input { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
 @media (max-width: 520px) { .admin-editor-colors { grid-template-columns: 1fr; } }
+
+/* 作者账号工具 */
+.admin-account-tool { margin: 14px 0 4px; border: 1px solid rgba(120,95,60,.18); border-radius: 12px; background: rgba(255,252,245,.7); padding: 0 14px; }
+.admin-account-tool summary { cursor: pointer; padding: 13px 0; font-size: 13px; color: #6d5437; font-weight: 600; }
+.admin-account-form { display: grid; gap: 8px; padding: 0 0 14px; }
+.admin-account-form .admin-note { margin: 0 0 4px; }
