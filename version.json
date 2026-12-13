@@ -1,6 +1,6 @@
 {
-  "versionCode": 11,
-  "versionName": "3.2.0",
-  "apkUrl": "https://github.com/5455464/lg-star/releases/download/v3.2.0/LGSTAR-3.2.0.apk",
-  "notes": "作者用户名+密码登录、我的档案、密码修改/管理员重置、申请与审核状态。"
+  "versionCode": 12,
+  "versionName": "3.3.0",
+  "apkUrl": "https://github.com/5455464/lg-star/releases/download/v3.3.0/LGSTAR-3.3.0.apk",
+  "notes": "LG 社团固定；编号统一为 STAR 顺序；新增 9 种预设配色并保留自定义双色。"
 }

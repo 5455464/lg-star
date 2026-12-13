@@ -42,7 +42,7 @@ export function communityReady() { return !!config(); }
 function mapRow(row) {
   const d = row && row.data && typeof row.data === 'object' ? row.data : {};
   const id = clean(row.id, 20);
-  if (!/^COM\d{4,}$/.test(id)) return null;
+  if (!/^(?:COM|STAR)\d{4,}$/.test(id)) return null;
   const name = clean(d.name || row.name, 40);
   if (!name) return null;
   const desc = clean(d.desc, 200);
@@ -52,7 +52,7 @@ function mapRow(row) {
   const colors = rawColors && safeColor(rawColors.primary) === rawColors.primary && safeColor(rawColors.accent) === rawColors.accent
     ? { primary: rawColors.primary, accent: rawColors.accent }
     : null;
-  const theme = (!useDefaultTheme && colors) ? 'custom' : (THEMES.has(d.theme) ? d.theme : 'star008');
+  const theme = (colors && (d.theme === 'custom' || !useDefaultTheme)) ? 'custom' : (THEMES.has(d.theme) ? d.theme : 'star008');
   const kind = (d.kind === 'intro' || d.kind === 'role') ? 'intro' : 'author';
 
   const accounts = (Array.isArray(d.accounts) ? d.accounts : []).map(a => {
@@ -139,7 +139,7 @@ export async function loadCommunityCards(timeoutMs = 5000) {
   const timer = setTimeout(() => ctrl.abort(), timeoutMs);
   try {
     const res = await fetch(
-      `${c.url}/rest/v1/${c.table}?select=id,created_at,name,data&status=eq.approved&order=created_at.desc&limit=200`,
+      `${c.url}/rest/v1/${c.table}?select=id,created_at,name,data&status=eq.approved&order=id.asc&limit=200`,
       {
         headers: { apikey: c.anonKey, Authorization: `Bearer ${c.anonKey}` },
         signal: ctrl.signal,
@@ -219,13 +219,15 @@ export async function submitProfile(card, files = {}, token = '') {
   data.tags = list(data.tags, 6, 20);
   data.accounts = (Array.isArray(data.accounts) ? data.accounts : []).filter(a => a && a.handle).slice(0, 6);
   data.links = (Array.isArray(data.links) ? data.links : []).filter(l => l && l.url).slice(0, 4);
-  data.useDefaultTheme = data.useDefaultTheme !== false;
-  if (data.useDefaultTheme) {
+  const wantsCustom = data.theme === 'custom' || data.useDefaultTheme === false;
+  data.useDefaultTheme = !wantsCustom;
+  if (!wantsCustom) {
     data.theme = THEMES.has(data.theme) ? data.theme : 'star008';
     data.colors = null;
   } else {
     const primary = safeColor(data.colors && data.colors.primary);
     const accent = safeColor(data.colors && data.colors.accent);
+    if (!primary || !accent) throw new Error('请选择有效的预设配色，或填写两个 #RRGGBB 颜色码。');
     data.theme = 'custom';
     data.colors = { primary, accent };
   }

@@ -1,6 +1,6 @@
 {
-  "versionCode": 10,
-  "versionName": "3.1.0",
-  "apkUrl": "https://github.com/5455464/lg-star-admin/releases/download/v3.1.0/LGSTAR-Admin-3.1.0.apk",
-  "notes": "审核台可编辑档案与配色，配色缓存即时失效。"
+  "versionCode": 12,
+  "versionName": "3.3.0",
+  "apkUrl": "https://github.com/5455464/lg-star-admin/releases/download/v3.3.0/LGSTAR-Admin-3.3.0.apk",
+  "notes": "审核台适配 LG 社团固定、STAR 顺序编号与预设配色。"
 }

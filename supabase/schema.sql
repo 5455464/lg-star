@@ -2,10 +2,10 @@
 -- 在 Supabase Dashboard → SQL Editor 整段执行；可重复执行。
 -- 新投稿默认 pending，需在 Table Editor 把 status 改成 approved 才会公开。
 
-create sequence if not exists public.lg_profile_seq start with 1;
+create sequence if not exists public.lg_profile_seq start with 13;
 
 create table if not exists public.lg_profiles (
-  id          text primary key default ('COM' || lpad(nextval('public.lg_profile_seq')::text, 4, '0')),
+  id          text primary key default ('STAR' || lpad(nextval('public.lg_profile_seq')::text, 4, '0')),
   created_at  timestamptz not null default now(),
   reviewed_at timestamptz,
   status      text not null default 'pending',
@@ -385,6 +385,8 @@ begin
   if p_data is null or jsonb_typeof(p_data) <> 'object' then raise exception 'invalid_data'; end if;
   v_name := btrim(coalesce(p_data->>'name', ''));
   if length(v_name) < 1 or length(v_name) > 40 then raise exception 'invalid_name'; end if;
+  -- LG 版本只收录 LG 社团，忽略前端传来的其他社团值。
+  p_data := jsonb_set(p_data, '{society}', to_jsonb('LG社团'::text), true);
   insert into public.lg_profiles(user_id, name, data, status)
   values (v_uid, v_name, p_data, 'pending')
   returning id into v_id;

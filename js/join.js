@@ -8,6 +8,16 @@ import { authToken, normalizeError } from './auth.js';
 const $ = id => document.getElementById(id);
 const value = id => String($(id)?.value || '').trim();
 const HEX = /^#[0-9a-f]{6}$/i;
+const THEME_PRESETS = {
+  'preset-teal':  ['#2F6F6A', '#8FB8A8'],
+  'preset-amber': ['#8A5A2B', '#C9A24B'],
+  'preset-mist':  ['#3E5C76', '#9FB3C8'],
+  'preset-peach': ['#B45F4D', '#E8B4A0'],
+  'preset-moss':  ['#4F6B3A', '#A8B98A'],
+  'preset-rose':  ['#8A5A66', '#D8B4BE'],
+  'preset-night': ['#1F3A44', '#6FA3A8'],
+  'preset-sand':  ['#6B563A', '#C9A86A']
+};
 
 function syncColor(pickId, textId) {
   const pick = $(pickId), text = $(textId);
@@ -82,6 +92,12 @@ function collectCard() {
     links.push({ label: value(`link${i}Label`) || '外部链接', url });
   }
 
+  const customTheme = useDefaultTheme && !useDefaultTheme.checked;
+  const selectedTheme = value('theme');
+  const preset = THEME_PRESETS[selectedTheme] || null;
+  const theme = customTheme ? 'custom' : (preset ? 'custom' : selectedTheme);
+  const presetColors = preset ? { primary: preset[0], accent: preset[1] } : null;
+
   return {
     kind: value('profileKind') === 'intro' ? 'intro' : 'author',
     name: value('name'),
@@ -100,11 +116,11 @@ function collectCard() {
     desc: value('desc'),
     content: value('content'),
     useDefaultTheme: useDefaultTheme ? useDefaultTheme.checked : true,
-    theme: (useDefaultTheme && !useDefaultTheme.checked) ? 'custom' : value('theme'),
-    colors: (useDefaultTheme && !useDefaultTheme.checked) ? {
+    theme,
+    colors: customTheme ? {
       primary: (value('colorPrimary') || '').toUpperCase(),
       accent: (value('colorAccent') || '').toUpperCase()
-    } : null,
+    } : presetColors,
     accounts,
     links,
     works: []

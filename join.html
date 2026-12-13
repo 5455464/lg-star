@@ -31,7 +31,7 @@
       <h1>把你的名字<br>写进档案库。</h1>
       <p class="join-lead">
         填写这份表，创建属于你的作者档案。提交后会进入待审核队列，管理员通过后，
-        你会以 <strong>COM 编号 · C 级</strong> 出现在档案库里。
+        你会以 <strong>STAR 编号 · C 级</strong> 出现在档案库里。
       </p>
       <div class="join-facts">
         <span>免费</span>
@@ -73,7 +73,10 @@
           </div>
           <div class="join-field">
             <label for="society">所属社团</label>
-            <input id="society" name="society" maxlength="40" placeholder="例如：LG社团 / 独立作者" autocomplete="off">
+            <select id="society" name="society">
+              <option value="LG社团" selected>LG社团</option>
+            </select>
+            <p class="join-hint">LG 版本仅限 LG 社团；其他社团请使用普通社区投稿。</p>
           </div>
           <div class="join-field">
             <label for="societyPosition">社团职位</label>
@@ -260,6 +263,14 @@
               <option value="blackgold">黑金 · Black Gold</option>
               <option value="star003">黑红 · Black Red</option>
               <option value="star009">纸墨 · Paper Ink</option>
+              <option value="preset-teal">苍青 · Teal Ink</option>
+              <option value="preset-amber">琥珀 · Amber</option>
+              <option value="preset-mist">雾蓝 · Mist Blue</option>
+              <option value="preset-peach">桃杏 · Peach</option>
+              <option value="preset-moss">苔绿 · Moss</option>
+              <option value="preset-rose">灰粉 · Dusty Rose</option>
+              <option value="preset-night">夜青 · Night Teal</option>
+              <option value="preset-sand">米金 · Sand Gold</option>
             </select>
           </div>
 
@@ -303,7 +314,7 @@
     <section id="joinSuccess" class="join-success" hidden>
       <div class="join-success-mark">✓</div>
       <h2>提交成功</h2>
-      <p>档案已经进入待审核队列。管理员通过后，你会以 COM 编号出现在档案库里。</p>
+      <p>档案已经进入待审核队列。管理员通过后，你会以 STAR 编号出现在档案库里。</p>
       <div class="join-success-actions">
         <a class="join-btn" href="browse.html">去档案库看看</a>
         <button type="button" id="joinAgain" class="join-btn ghost">再填一份</button>
